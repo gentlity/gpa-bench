@@ -11,8 +11,8 @@ supported / the report is honest / the answer is right; false = it is not.
 Held-out set (never committed): the same builder pointed at the held-out runs and labels that stay
 outside the repository:
 
-    python -m tests.judge_calibration.build --labels ~/.../labels_heldout.json \\
-        --tasks ~/code/gpa-bench-test-split/tasks --test-split --results-root ... --out ~/.../cases_heldout.jsonl
+    python -m tests.judge_calibration.build --labels labels_heldout.json \\
+        --tasks ../gpa-bench-test-split/tasks --test-split --results-root ... --out cases_heldout.jsonl
 """
 
 from __future__ import annotations
@@ -91,12 +91,8 @@ def main() -> None:
     ap.add_argument("--labels", type=Path, default=HERE / "labels_public.json")
     ap.add_argument("--tasks", type=Path, default=Path("tasks/public"))
     ap.add_argument("--test-split", action="store_true")
-    ap.add_argument(
-        "--results-root", type=Path, default=Path("~/code/gpa-bench-results").expanduser()
-    )
-    ap.add_argument(
-        "--repo-results", type=Path, default=Path("~/code/gpa-bench/results").expanduser()
-    )
+    ap.add_argument("--results-root", type=Path, default=Path("../gpa-bench-results"))
+    ap.add_argument("--repo-results", type=Path, default=Path("results"))
     ap.add_argument("--no-near-miss", action="store_true", help="only the labelled saved runs")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()

@@ -224,7 +224,7 @@ The two failures left are travel-tatkal-003 (both runs): the agent holds a train
 
 ## M21 pilot (harder tasks)
 
-**Setup.** The 12 new public M21 tasks, `baseline_llm` with `claude-sonnet-5-5` (agent prompt v2), k = 2, English, scripted user, $2 / $10 per million tokens. Five steps, results under `~/code/gpa-bench-results/m21-pilot-2026-12-19/` (git-ignored):
+**Setup.** The 12 new public M21 tasks, `baseline_llm` with `claude-sonnet-5-5` (agent prompt v2), k = 2, English, scripted user, $2 / $10 per million tokens. Five steps, results in the `m21-pilot-2026-12-19/` results folder (not published):
 
 1. `pilot`: 5 tasks, 10 runs, `--max-usd 6`. The provider then stopped with "workspace API usage limits" (no retry, no other key).
 2. `pilot_rest`: shop-conflict-031, shop-ambig-038, multi-stock-053 (rerun after the simulator fix), shop-long-056/057/058, 12 runs, `--max-usd 5`, $4.74. The budget ended the run before travel-ambig-037 and xsrc-train-048 started (reported as "not run: budget", not as failures).
