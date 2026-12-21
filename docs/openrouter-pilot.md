@@ -4,7 +4,7 @@ A 10-task smoke pilot, **not a baseline**: public tasks only (`--sample 10`: adv
 blocked-stock-009, forms-address-009, mail-estimate-065, multi-price-004, multi-wl-003, shop-cheapest-020,
 shop-long-058, travel-ambig-037; 7 families), k = 1, English, scripted user, builtin judge (`claude-haiku-5-5`),
 the same baseline agent and prompt as the Anthropic runs. Source: the three `manifest.json` files and
-`run.json` files in `~/code/gpa-bench-results/or-pilot/` (outside the repository). With 10 tasks and one run each, one
+`run.json` files in the `or-pilot/` results folder (not published). With 10 tasks and one run each, one
 task is 10 points: read the numbers as a smoke test.
 
 Every request sends `provider: {"data_collection": "deny", "require_parameters": true}` (no host that keeps

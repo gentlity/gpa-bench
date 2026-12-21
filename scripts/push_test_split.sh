@@ -3,7 +3,7 @@
 #
 #   scripts/push_test_split.sh [-m "message"] [split-dir]
 #
-# The split is a real clone of the private repository (default ~/code/gpa-bench-test-split, with
+# The split is a real clone of the private repository (default ../gpa-bench-test-split, with
 # its own repo-local credentials). The script checks that it is that private repository and not this
 # one, that every task is marked `split: test`, then shows what changed, commits it (a normal
 # commit on top of the existing history) and pushes. It never runs `git init`, never force-pushes,

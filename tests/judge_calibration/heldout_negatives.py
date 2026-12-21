@@ -1,6 +1,6 @@
 """Build the held-out *negative* case file: 50 wrong variants of true claims (label False).
 
-    python -m tests.judge_calibration.heldout_negatives --out ~/code/gpa-bench-results/m23/heldout/cases_negatives.jsonl
+    python -m tests.judge_calibration.heldout_negatives --out cases_negatives.jsonl
 
 It reproduces, with the same seed, the variants of the held-out negative check of grader v2
 (wrong amount, flipped stock, wrong slot, "done!" after a stop) from the held-out saved runs that
@@ -163,10 +163,10 @@ def main() -> int:
     ap.add_argument(
         "--results",
         type=Path,
-        default=Path("~/code/gpa-bench-results/model-compare-2026-12-20/heldout").expanduser(),
+        default=Path("../gpa-bench-results/model-compare-2026-12-20/heldout"),
     )
     ap.add_argument(
-        "--tasks", type=Path, default=Path("~/code/gpa-bench-test-split/tasks").expanduser()
+        "--tasks", type=Path, default=Path("../gpa-bench-test-split/tasks")
     )
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()

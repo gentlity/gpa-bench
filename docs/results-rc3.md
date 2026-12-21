@@ -12,7 +12,7 @@ held-out mail task that needs a send may behave differently under rc3. On the pu
 the two old task versions (with the two tasks replaced by their rc3 reruns Haiku public is pass^1 89.7%, pass^4 78.7%,
 `results-rc2.md`); Sonnet has no public run.
 
-**Sources.** `~/code/gpa-bench-results/rc2/regraded/{aggregate,bootstrap}.md` (Haiku, Sonnet), `~/code/gpa-bench-results/or-full/`
+**Sources.** `rc2/regraded/{aggregate,bootstrap}.md` in the results folders (not published) (Haiku, Sonnet), `or-full/` in the same folders
 (`aggregate.md`, `bootstrap-public.md`, `bootstrap-heldout.md`, `bootstrap-diffs.md`, the four result folders and their
 `manifest.json`). Tables are the output of `scripts/rc2_results.py` and `scripts/rc2_bootstrap.py` (task-level bootstrap, 10,000
 resamples, seed 20261222, 95% percentile intervals, which resample tasks only, not run-to-run variance).

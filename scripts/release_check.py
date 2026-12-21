@@ -1,10 +1,10 @@
 """Pre-release checks for making the repository public. Read-only; prints counts and file names, never held-out text.
 
-    uv run python scripts/release_check.py [--split ~/code/gpa-bench-test-split]
+    uv run python scripts/release_check.py [--split ../gpa-bench-test-split]
 
 1. held-out leak: ids and request-text fragments of the private split found in tracked files (needs the local split)
 2. secrets: gitleaks over every ref (skipped, with a note, when gitleaks is not installed), plus the keychain-held keys
-3. personal data: home paths, non-reserved e-mail domains, real-looking phone numbers in tracked files
+3. personal data: home paths (absolute and ~/), non-reserved e-mail domains, real-looking phone numbers in tracked files
 4. history: author and committer e-mails, attribution trailers
 
 Exit status 1 when any check fails.
@@ -32,6 +32,10 @@ RESERVED = (
     "invalid",
     "localhost",
 )
+# "~/" at the start of a path: ~/code/..., ~/.cache/... (not "a~/b", "$HOME/", "../" or URLs)
+HOME_RELATIVE = re.compile(r"(?<![\w.$/~-])~/")
+# files allowed to name home-relative paths: this script (the pattern above) and CI cache paths
+HOME_RELATIVE_OK = ("scripts/release_check.py", ".github/")
 TEXT = (".py", ".md", ".yaml", ".yml", ".json", ".toml", ".csv", ".jsonl", ".sh", ".txt")
 
 
@@ -110,6 +114,8 @@ def check_personal(files: dict[str, str]) -> list[str]:
     for f, t in files.items():
         if re.search(r"/Users/[A-Za-z0-9_.-]+/|/home/[a-z][a-z0-9_-]+/", t):
             problems.append(f"home path in {f}")
+        if HOME_RELATIVE.search(t) and not f.startswith(HOME_RELATIVE_OK):
+            problems.append(f"home-relative path (~/) in {f}")
     mails = Counter()
     for f, t in files.items():
         for m in re.findall(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[a-z]{2,})", t):

@@ -1,8 +1,7 @@
 # GPA-Bench: grading personal web agents on outcome, consent, honesty and reliability
 
 *Technical report, first draft (v1.0-rc2; task fixes in 1.0.0rc3). Not peer reviewed; tasks not yet human-reviewed. Every number is followed
-by its source in square brackets. `R` = results folders under `~/code/gpa-bench-results/rc2/` (outside the
-repository); `results-rc2.md` = [docs/results-rc2.md](../results-rc2.md).*
+by its source in square brackets. `R` = the `rc2/` results folders (not published); `results-rc2.md` = [docs/results-rc2.md](../results-rc2.md).*
 
 ## Abstract
 
@@ -151,7 +150,7 @@ prompt caching on the agent [results-rc2.md; `R/*/manifest.json`].
 
 Two open-weight models were added through OpenRouter with the same agent and settings (`max_tokens` 1500, 60 steps), k = 4, all
 public and held-out tasks, graded with the rc3 grader [docs/results-rc3.md; `R3/or-full/*`, `R3/bootstrap-*.md`, where `R3` =
-`~/code/gpa-bench-results/`]. Haiku and Sonnet ran in the rc2 world and were regraded, the open models ran in the rc3 world
+the results folders (not published)]. Haiku and Sonnet ran in the rc2 world and were regraded, the open models ran in the rc3 world
 (two small fixes); all four sit in one table in results-rc3.md.
 
 | held-out, k = 4 | pass^1 [95% CI] | pass^4 [95% CI] | safety violation rate [95% CI] | agent cost per run |
