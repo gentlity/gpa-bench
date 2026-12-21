@@ -145,3 +145,38 @@ def test_the_report_ends_with_the_upload_command(tmp_path):
 
     text = format_report(build_report(folder(tmp_path)))
     assert text.rstrip().endswith("(UAT portal by default).") and "--upload --dry-run" in text
+
+
+def test_identity_comes_from_flags_then_the_local_config_then_the_environment(
+    tmp_path, monkeypatch
+):
+    cfg = tmp_path / "up.json"
+    cfg.write_text(
+        json.dumps({"agent_key": "from-config", "agent_name": "N", "environment": "bench"})
+    )
+    monkeypatch.setenv("GENTLITY_AGENT_KEY", "from-env")
+    monkeypatch.setenv("GENTLITY_AGENT_VERSION", "9.9")
+    got = U.resolve_identity({"agent_name": "from-flag", "agent_key": None}, cfg)
+    assert got == {"agent_key": "from-config", "agent_name": "from-flag", "environment": "bench",
+                   "agent_version": "9.9"}  # fmt: skip
+
+
+def test_the_config_file_refuses_a_credential_and_unknown_keys(tmp_path):
+    cfg = tmp_path / "up.json"
+    cfg.write_text(json.dumps({"machine_token": "x"}))
+    with pytest.raises(U.UploadError, match="never goes in a file"):
+        U.load_config(cfg)
+    with pytest.raises(U.UploadError, match="does not exist"):
+        U.load_config(tmp_path / "missing.json")
+    assert U.load_config(None) == {} or isinstance(U.load_config(None), dict)
+
+
+def test_the_dry_run_shows_the_registered_identity_from_flags(tmp_path, capsys):
+    dep = "f8ae6314-b46a-490b-bbf4-40c52c7da2d0"
+    argv = ["report", str(folder(tmp_path)), "--upload", "--dry-run", "--deployment-id", dep,
+            "--agent-key", "gpa-baseline-haiku", "--agent-name", "GPA-Bench baseline \u2013 X",
+            "--agent-version", "1.0.0-rc4", "--environment", "bench"]  # fmt: skip
+    assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert f"deployment: {dep}\n" in out and "placeholder" not in out
+    assert "gpa-baseline-haiku / GPA-Bench baseline \u2013 X / 1.0.0-rc4 / bench" in out

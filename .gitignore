@@ -15,5 +15,6 @@ __pycache__/
 node_modules/
 
 # Secrets
+.gpa-bench-upload.json
 .env
 *.key
