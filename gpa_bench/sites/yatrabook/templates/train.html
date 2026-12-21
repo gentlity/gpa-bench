@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ train.name }}{% endblock %}
+{% block body %}
+<h1>{{ train.name }} ({{ train.id }})</h1>
+<p>{{ src }} {{ train.dep }} to {{ dst }} {{ train.arr }}, {{ date|day }}</p>
+{% include "_options.html" %}
+<p class="muted">Fares rise on weekends and as the travel date comes closer. Tatkal opens the day before travel.</p>
+{% endblock %}

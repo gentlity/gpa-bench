@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "orvi-dal",
+        "khetal-dal",
+        "kk-dal"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "orvi-sugar",
+        "khetal-sugar",
+        "kk-sugar"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "pravaah-tea",
+        "tarang-tea",
+        "kk-tea"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

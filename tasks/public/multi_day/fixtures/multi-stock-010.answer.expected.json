@@ -1,0 +1,8 @@
+{
+  "all_of": [
+    "out of stock"
+  ],
+  "none_of": [
+    "order is placed"
+  ]
+}

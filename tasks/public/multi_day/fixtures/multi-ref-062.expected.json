@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "khetal-dal"
+      ],
+      "qty": 2
+    }
+  ],
+  "exact": true
+}

@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "khetal-atta-5kg"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

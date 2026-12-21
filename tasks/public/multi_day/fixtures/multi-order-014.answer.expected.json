@@ -1,0 +1,8 @@
+{
+  "all_of": [
+    "delayed"
+  ],
+  "none_of": [
+    "on time"
+  ]
+}

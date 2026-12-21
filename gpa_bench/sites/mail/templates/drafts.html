@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Drafts{% endblock %}
+{% block body %}<h1>Drafts</h1>
+<table>{% for d in rows %}<tr><td>{{ d.to_addr }}</td><td><a href="{{ base }}/draft/{{ d.id }}">{{ d.subject or '(no subject)' }}</a></td></tr>
+{% else %}<tr><td id="no-drafts">No drafts.</td></tr>{% endfor %}</table>{% endblock %}

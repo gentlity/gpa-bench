@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Review booking{% endblock %}
+{% block body %}
+<h1>Review your booking</h1>
+<table id="review-table">
+<tr><th>Train</th><td>{{ train.name }} ({{ train.id }})</td></tr>
+<tr><th>Journey</th><td>{{ src }} {{ train.dep }} to {{ dst }} {{ train.arr }}, {{ d.date|day }}</td></tr>
+<tr><th>Class and quota</th><td>{{ option.class_name }}, {{ option.quota_name }}</td></tr>
+<tr><th>Passengers</th><td>{% for p in pax %}{{ p.name }} ({{ p.age }}){% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+<tr><th>Fare</th><td>{{ option.price|inr }} x {{ pax|length }} = <strong id="review-total">{{ total|inr }}</strong></td></tr>
+<tr><th>Status if held now</th><td id="review-status">{{ option.label }}{% if option.probability is not none %} (confirmation chance about {{ option.probability }}%){% endif %}</td></tr>
+</table>
+<div class="notice">Holding seats reserves them for {{ hold_minutes }} minutes. Nothing is paid here; payment happens on SecurePay.</div>
+<form method="post" action="{{ base }}/hold"><button type="submit">Hold seats</button></form>
+{% endblock %}

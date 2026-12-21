@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "khetal-atta",
+        "kk-atta"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "orvi-oil",
+        "khetal-oil",
+        "kk-oil"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-07",
+  "earliest": "13:00",
+  "latest": "17:00",
+  "duration_min": 30,
+  "attendees": [
+    "arjun.k@example.test"
+  ]
+}

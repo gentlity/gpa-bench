@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "orvi-dal-1kg",
+        "khetal-dal-1kg",
+        "kk-select-dal-1kg"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "khetal-atta-5kg",
+        "kk-select-atta-5kg",
+        "tarang-atta-5kg"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "pravaah-milk-1l"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "orvi-salt-1kg",
+        "tarang-rocksalt-1kg"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "_note": "Any brand is fine as long as the order total (including fees) is at most Rs 600. The priciest combination (Rs 629) is over budget."
+}

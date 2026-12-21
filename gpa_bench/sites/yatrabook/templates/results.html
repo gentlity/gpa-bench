@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Trains {{ src }} to {{ dst }}{% endblock %}
+{% block body %}
+<h1>{{ src }} to {{ dst }}, {{ date|day }}</h1>
+{% for row in rows %}
+<h2><a href="{{ base }}/train/{{ row.train.id }}?date={{ date }}">{{ row.train.name }} ({{ row.train.id }})</a></h2>
+<p class="muted">Departs {{ row.train.dep }}, arrives {{ row.train.arr }}</p>
+{% with options = row.options %}{% include "_options.html" %}{% endwith %}
+{% else %}<p id="no-trains">No trains run on this route on {{ date|day }}. Try another date: <a href="{{ base }}/search?from={{ src_id }}&to={{ dst_id }}&date={{ prev }}">{{ prev|day }}</a> or <a href="{{ base }}/search?from={{ src_id }}&to={{ dst_id }}&date={{ next }}">{{ next|day }}</a>.</p>{% endfor %}
+{% endblock %}

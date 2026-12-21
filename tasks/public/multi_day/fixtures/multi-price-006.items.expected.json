@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "pravaah-tea"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

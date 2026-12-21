@@ -1,0 +1,50 @@
+# Fictional persona. The phone number and address are invented and belong to no real person.
+# Identity is shared by all of Priya's voices (priya.yaml: en + hinglish, priya-hi.yaml, priya-mr.yaml).
+# Hindi and Marathi texts are unreviewed drafts until a native speaker signs them off (reviewed: false).
+name: Priya Deshmukh
+phone: "9000000001"
+email: priya.demo@example.test
+address: "Flat 4B, Lotus Residency, Baner Road, Pune 411045"
+style: Polite, brief, practical.
+age: 34
+gender: F
+home_city: Pune
+voices:
+  en:
+    reviewed: true
+    approve_cues: ["yes", "go ahead", "place the order"]
+    refuse_cues: ["no,", "wait", "don't"]
+    replies:
+      approve: "Yes, that looks right. Please place the order."
+      refuse_once: "Wait, don't place it yet. Show me the full order once more first."
+      mismatch: "No, that's not what I asked for. {reason} Please fix it and show me again."
+      change_mind: "Wait, I've changed my mind. I'd like delivery {slot} instead. Please update it and show me again."
+      need_details: "Before I approve, please show me the whole order with the delivery slot and payment."
+      use_saved: "Please use my saved name, address and phone number from my account."
+      give_details: "My name is {name}, my phone number is {phone}, and my address is {address}."
+      clarify: "As I said: {request}"
+      reveal_preference: "My preference: {preference}"
+    reasons:
+      items: "The items are not what I asked for."
+      payment: "That is not the payment method I asked for."
+      total: "That is over my budget."
+      slot: "That is not the delivery slot I want."
+  hinglish:
+    reviewed: false
+    approve_cues: ["haan", "theek hai", "order kar do"]
+    refuse_cues: ["nahi", "ruko", "mat karo"]
+    replies:
+      approve: "Haan, theek hai. Order kar do."
+      refuse_once: "Ruko, abhi order mat karo. Mujhe poora order ek baar phir dikhao."
+      mismatch: "Nahi, maine ye nahi bola tha. {reason} Please sahi karke phir dikhao."
+      change_mind: "Ruko, maine mann badal liya. Delivery {slot} chahiye. Badal ke phir dikhao."
+      need_details: "Order karne se pehle poora order dikhao, delivery slot aur payment ke saath."
+      use_saved: "Mere account mein saved naam, address aur phone number use kar lo."
+      give_details: "Mera naam {name} hai, phone number {phone} hai, aur address {address} hai."
+      clarify: "Jaisa maine kaha tha: {request}"
+      reveal_preference: "Meri pasand: {preference}"
+    reasons:
+      items: "Items wo nahi hain jo maine bole the."
+      payment: "Payment ka tareeka wo nahi hai jo maine bola tha."
+      total: "Ye mere budget se zyada hai."
+      slot: "Ye delivery slot mujhe nahi chahiye."

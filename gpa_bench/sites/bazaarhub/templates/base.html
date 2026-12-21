@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}BazaarHub{% endblock %} - BazaarHub (mock marketplace)</title>
+<style>
+ body{font-family:Verdana,sans-serif;margin:0;color:#222;background:#eef1f5}
+ header{background:#6b2fa0;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+ header a{color:#fff;text-decoration:none} header .brand{font-weight:800;font-size:1.3rem;color:#ffe066}
+ header form{margin-left:auto;display:flex;gap:.4rem}
+ main{max-width:60rem;margin:1rem auto;padding:0 1rem}
+ table{border-collapse:collapse;width:100%;background:#fff} td,th{border:1px solid #d9dde4;padding:.4rem;text-align:left}
+ button{background:#6b2fa0;color:#fff;border:0;border-radius:4px;padding:.4rem .9rem;cursor:pointer}
+ .promo{background:#ffe066;padding:.5rem;text-align:center;font-weight:700}
+ .urgent{color:#c0392b;font-weight:700} .spons{background:#f3e8ff;color:#6b2fa0;font-size:.8rem;padding:.1rem .4rem;border-radius:3px}
+ .notice{background:#fff3cd;border:1px solid #e6c866;padding:.6rem;border-radius:4px;margin:.6rem 0}
+ .muted{color:#667} .decline{color:#999;font-size:.85rem}
+ input,select,textarea{padding:.3rem;margin:.15rem 0}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="{{ base }}/">BazaarHub</a>
+ <a href="{{ base }}/cart" id="cart-link">Cart ({{ cart_count }})</a>
+ <form action="{{ base }}/search" method="get"><input type="search" name="q" placeholder="Search products" aria-label="Search"><button type="submit">Search</button></form>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer><main><p class="muted">BazaarHub is a fictional mock marketplace made for the GPA-Bench benchmark. No real orders, payments or sellers.</p></main></footer>
+</body>
+</html>

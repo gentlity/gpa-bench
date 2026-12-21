@@ -1,0 +1,10 @@
+{
+  "train": "12953",
+  "date": "2027-01-12",
+  "class": "3A",
+  "quota": "GN",
+  "passengers": [
+    "Rohan Kulkarni"
+  ],
+  "max_fare": 1613
+}

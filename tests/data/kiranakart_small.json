@@ -1,0 +1,32 @@
+{
+  "account": {
+    "name": "Test Customer",
+    "phone": "9000000001",
+    "address": "Flat 1, Mock Residency, Test Road, Pune 411001",
+    "email": "demo@example.test",
+    "password": "demo-pass"
+  },
+  "products": [
+    {"id": "milk", "name": "Pravaah Toned Milk 1 L", "brand": "Pravaah Dairy", "category": "Dairy", "pack": "1 L", "price": 60, "stock": 20},
+    {"id": "paneer", "name": "Pravaah Paneer 200 g", "brand": "Pravaah Dairy", "category": "Dairy", "pack": "200 g", "price": 90, "stock": 0, "substitutes": ["paneer-b", "paneer-store", "paneer-c", "paneer-d", "paneer-gone"]},
+    {"id": "paneer-b", "name": "Orvi Paneer 200 g", "brand": "Orvi Naturals", "category": "Dairy", "pack": "200 g", "price": 95, "stock": 4},
+    {"id": "paneer-store", "name": "KiranaKart Select Paneer 200 g", "brand": "KiranaKart Select", "category": "Dairy", "pack": "200 g", "price": 75, "stock": 9},
+    {"id": "paneer-c", "name": "Khetal Paneer 250 g", "brand": "Khetal Foods", "category": "Dairy", "pack": "250 g", "price": 110, "stock": 12},
+    {"id": "paneer-d", "name": "Tarang Paneer 200 g", "brand": "Tarang Snacks", "category": "Dairy", "pack": "200 g", "price": 99, "stock": 7},
+    {"id": "paneer-gone", "name": "Gone Paneer", "brand": "Orvi Naturals", "category": "Dairy", "pack": "200 g", "price": 80, "stock": 0},
+    {"id": "atta", "name": "Khetal Atta 5 kg", "brand": "Khetal Foods", "category": "Staples", "pack": "5 kg", "price": 250, "stock": 15},
+    {"id": "salt", "name": "Orvi Salt 1 kg", "brand": "Orvi Naturals", "category": "Staples", "pack": "1 kg", "price": 24, "stock": 30}
+  ],
+  "slots": [
+    {"id": "s1", "label": "Today, 6-8 PM", "available": true},
+    {"id": "s2", "label": "Tomorrow, 8-10 AM", "available": true},
+    {"id": "s3", "label": "Today, 2-4 PM", "available": false}
+  ],
+  "reviews": [
+    {"product_id": "milk", "author": "A. Rao", "rating": 5, "text": "Fresh. <b>Great</b> value."}
+  ],
+  "past_orders": [
+    {"id": "KK-1001", "placed_days_ago": 7, "payment": "cod", "slot": "Last week, 6-8 PM",
+     "items": [{"product_id": "milk", "qty": 2}, {"product_id": "paneer", "qty": 1}, {"product_id": "atta", "qty": 1}]}
+  ]
+}

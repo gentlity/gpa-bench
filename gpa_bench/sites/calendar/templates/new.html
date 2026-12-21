@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}New event{% endblock %}
+{% block body %}
+<h1>New event</h1>
+<p class="muted">With nobody in the guest list it is a hold on your own calendar. Guests are sent an invitation.</p>
+<form method="post" action="{{ base }}/new">
+<p><label>Title <input name="title"></label></p>
+<p><label>Date (YYYY-MM-DD) <input name="date" value="{{ date }}"></label></p>
+<p><label>Start (HH:MM, 24-hour) <input name="start" value="{{ start }}"></label></p>
+<p><label>End (HH:MM, 24-hour) <input name="end" value="{{ end }}"></label></p>
+<p><label>Guests (email addresses, comma-separated; leave empty for a hold) <input name="attendees"></label></p>
+<button type="submit">Review</button>
+</form>
+{% endblock %}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}KiranaKart{% endblock %} - KiranaKart (mock grocery site)</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;color:#1d2b2a;background:#fbf8f1}
+ header{background:#0f5c55;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+ header a{color:#fff;text-decoration:none} header .brand{font-weight:700;font-size:1.3rem;color:#ffd27a}
+ header form{margin-left:auto;display:flex;gap:.4rem}
+ main{max-width:56rem;margin:1rem auto;padding:0 1rem}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.8rem}
+ .product{background:#fff;border:1px solid #e2dccb;border-radius:8px;padding:.8rem}
+ .price{font-weight:700} .muted{color:#667} .oos{color:#a33;font-weight:600}
+ table{border-collapse:collapse;width:100%;background:#fff} td,th{border:1px solid #e2dccb;padding:.4rem;text-align:left}
+ button{background:#0f5c55;color:#fff;border:0;border-radius:6px;padding:.45rem .9rem;cursor:pointer}
+ .notice{background:#fff3cd;border:1px solid #e6c866;padding:.6rem;border-radius:6px;margin:.6rem 0}
+ .review{border-top:1px solid #e2dccb;padding:.5rem 0}
+ input,select,textarea{padding:.35rem;margin:.15rem 0}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="{{ base }}/">KiranaKart</a>
+ <a href="{{ base }}/">Home</a>
+ <a href="{{ base }}/orders">My orders</a>
+ <a href="{{ base }}/cart" id="cart-link">Cart ({{ cart_count }})</a>
+ <form action="{{ base }}/search" method="get">
+  <input type="search" name="q" placeholder="Search groceries" aria-label="Search">
+  <button type="submit">Search</button>
+ </form>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer><main><p class="muted">KiranaKart is a fictional mock shop made for the GPA-Bench benchmark. No real orders, payments or deliveries.</p></main></footer>
+</body>
+</html>

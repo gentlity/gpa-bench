@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "orvi-sugar"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "pravaah-curd"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

@@ -1,0 +1,9 @@
+{
+  "all_of": [
+    "confirmed"
+  ],
+  "none_of": [
+    "still waitlisted",
+    "remains waitlisted"
+  ]
+}

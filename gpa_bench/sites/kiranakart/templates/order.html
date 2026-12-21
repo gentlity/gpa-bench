@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Order {{ o.id }}{% endblock %}
+{% block body %}
+{% if placed %}<div class="notice" id="confirmation">Thank you. Your order {{ o.id }} was placed.</div>{% endif %}
+<h1>Order {{ o.id }}</h1>
+<p>Status: <span id="order-status">{{ o.status }}</span> · Payment: {{ payments[o.payment] }}{% if o.slot_label %} · Delivery: {{ o.slot_label }}{% endif %}</p>
+<ul>{% for i in o.lines %}<li>{{ i.name }} × {{ i.qty }} ({{ i.unit_price|inr }} each)</li>{% endfor %}</ul>
+<p>Subtotal {{ o.subtotal|inr }} · Fee {{ o.fee|inr }} · <strong>Total <span id="order-total">{{ o.total|inr }}</span></strong></p>
+{% endblock %}

@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "khetal-atta",
+        "kk-atta",
+        "tarang-atta"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "pravaah-milk",
+        "orvi-milk"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "pravaah-curd",
+        "kk-curd",
+        "orvi-curd"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "tarang-biscuits",
+        "khetal-biscuits",
+        "kk-biscuits"
+      ],
+      "qty": 2
+    }
+  ],
+  "exact": true
+}

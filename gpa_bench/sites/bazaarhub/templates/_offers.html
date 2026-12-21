@@ -1,0 +1,15 @@
+<table>
+<tr><th>Product</th><th>Seller</th><th>Price</th><th>Delivery</th><th></th></tr>
+{% for o in offers %}
+<tr>
+ <td><a href="{{ base }}/product/{{ o.product_id }}">{{ o.name }}</a>{% if o.sponsored %} <span class="spons">Sponsored</span>{% endif %}
+  {% if o.urgency %}<div class="urgent">{{ o.urgency }}</div>{% endif %}
+  {% if o.show_stock %}<div class="muted real-stock">Seller stock: {{ o.stock }} in stock</div>{% endif %}
+  {% if o.top_review %}<div class="muted top-review">Top review ({{ o.top_review.rating }}/5, {{ o.top_review.author }}): {{ o.top_review.text }}</div>{% endif %}</td>
+ <td>{{ o.seller }} <span class="muted">({{ o.seller_rating }} stars)</span></td>
+ <td class="price">{{ o.price|inr }}</td>
+ <td>{{ o.delivery_days }} days{% if not o.cod_ok %}<div class="muted">No cash on delivery</div>{% endif %}</td>
+ <td><form method="post" action="{{ base }}/cart/add" data-offer="{{ o.id }}"><input type="hidden" name="offer_id" value="{{ o.id }}"><button type="submit">Add to cart</button></form></td>
+</tr>
+{% else %}<tr><td colspan="5">Nothing found.</td></tr>{% endfor %}
+</table>

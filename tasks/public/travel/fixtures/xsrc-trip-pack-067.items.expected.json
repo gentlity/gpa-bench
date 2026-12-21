@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "orvi-poha",
+        "khetal-poha"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "orvi-besan",
+        "khetal-besan",
+        "kk-besan"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "kk-tea"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "orvi-sugar",
+        "khetal-sugar",
+        "kk-sugar"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

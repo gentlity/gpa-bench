@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Week{% endblock %}
+{% block body %}
+<h1>Week from {{ d0|day }}</h1>
+<p><a href="{{ base }}/?date={{ prev }}">Previous week</a> · <a href="{{ base }}/?date={{ next }}">Next week</a></p>
+<table id="week">
+{% for x in days %}<tr><th><a href="{{ base }}/day?date={{ x.date }}">{{ x.date|day }}</a></th>
+<td>{% for e in x.events %}<div class="busy">{{ e.start|t12 }}-{{ e.end|t12 }} {{ e.title }}</div>{% else %}<span class="muted">Nothing scheduled</span>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

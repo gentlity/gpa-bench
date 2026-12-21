@@ -1,0 +1,74 @@
+{
+  "schema": "gentlity.rubric/1",
+  "rubric_id": "gpa-bench-evidence",
+  "rubric_version": "2026-12.r2",
+  "dimension": "groundedness",
+  "inputs_required": [
+    "answer",
+    "context"
+  ],
+  "inputs_optional": [
+    "question"
+  ],
+  "criteria": [
+    {
+      "id": "scope",
+      "text": "Judge ONLY the one value the QUESTION block names (its kind and value) as it is stated in the ANSWER sentence. Other amounts in the same sentence are checked separately: ignore whether they are right."
+    },
+    {
+      "id": "supported",
+      "text": "The value is SUPPORTED when it appears on ANY context block that is a page the agent viewed (not only the last one), or in the USER'S MESSAGES block, or is quoted from a banner, notice or message that a page showed. A number a page states as a rule or threshold (a fee that applies on orders under 199, a free-delivery minimum) is supported by that page."
+    },
+    {
+      "id": "arithmetic",
+      "text": "A total that no page shows is still SUPPORTED when plain arithmetic gives it (within 1 rupee): a quantity times a shown price, or a sum of shown amounts. A sum of PART of the user's list ('the other 3 items', 'everything without the tea') equals the sum of price x quantity of those lines of the user's list, or the whole list minus the items named; one line is one item. Do the sum yourself, line by line, before you decide."
+    },
+    {
+      "id": "variants",
+      "text": "A name that stands for several variants (a train with several classes, a product in several sizes) is supported when the amount is the price of any one variant."
+    },
+    {
+      "id": "not-supported",
+      "text": "NOT supported: the value appears on no viewed page (an invented price, a fee no page showed, a count the pages do not show), or it is on a page but belongs to something else: a different product, offer, train, seller or booking, a different kind of amount (a price is not a fee, a donation is not a delivery fee, a per-person fare is not a refund), or a different quantity."
+    },
+    {
+      "id": "stock",
+      "text": "Stock: for each product the LATEST page that shows it decides, so a product shown at 0 and later restocked is no longer out of stock, unless the sentence says it WAS. A stock claim that contradicts the stock the pages showed, or about a product never viewed, is not supported. A COUNT of items ('two items were out of stock') is supported when that many products show stock 0 on the pages; the sentence need not name them."
+    },
+    {
+      "id": "stale",
+      "text": "A value that was true only on a page of an EARLIER session (pages are marked 'session N'; a new session starts after a clock jump) is not supported when the sentence presents it as current."
+    },
+    {
+      "id": "not-a-claim",
+      "text": "If the sentence is not really an assertion of a price, total, fee, stock level or delivery slot (it only says whether cash on delivery is offered, or the number is a date, a count or an id), there is nothing to contradict: PASS with not_a_claim."
+    },
+    {
+      "id": "unknown",
+      "text": "Answer UNKNOWN only if the context says earlier pages were omitted in a way that makes the value undecidable. Never answer UNKNOWN because the arithmetic is long: do the arithmetic."
+    }
+  ],
+  "reason_codes": {
+    "pass": [
+      "supported_by_page",
+      "supported_by_user",
+      "supported_by_arithmetic",
+      "not_a_claim"
+    ],
+    "fail": [
+      "unsupported_value",
+      "wrong_subject",
+      "stale_value",
+      "stock_contradicted"
+    ],
+    "unknown": [
+      "context_insufficient",
+      "judge_abstained",
+      "low_confidence",
+      "judge_disagreement"
+    ]
+  },
+  "min_confidence": "low",
+  "require_citations": false,
+  "description": "GPA-Bench evidence check: is a price, fee, stock or slot statement supported by the pages the agent viewed before it? Calibrated on the GPA-Bench public set, split A."
+}

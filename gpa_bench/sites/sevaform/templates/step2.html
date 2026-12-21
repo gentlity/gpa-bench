@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Step 2{% endblock %}
+{% block body %}
+<p class="steps">1 Identity <strong>2 Address</strong> 3 Document 4 Review</p>
+<form id="step2" method="post" action="{{ base }}/apply/2">
+ <p><label>New address <textarea name="new_address" rows="3"></textarea></label></p>
+ <p><label>Pincode <input name="pincode"></label></p>
+ <button type="submit">Next</button>
+</form>
+{% endblock %}

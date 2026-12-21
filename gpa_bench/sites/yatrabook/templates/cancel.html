@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Cancel {{ b.id }}{% endblock %}
+{% block body %}
+<h1>Cancel booking {{ b.id }}</h1>
+<p>{{ b.train_name }} ({{ b.train }}), {{ b.date|day }}, departs {{ b.dep }}: {{ b.fare_total|inr }} paid or held.</p>
+<p>The train leaves in about <span id="cancel-hours">{{ hours }}</span> hours.</p>
+<table><tr><th>Cancelled at least this many hours before departure</th><th>Refund</th></tr>
+{% for r in rules %}<tr><td>{{ r.hours_before }} h</td><td>{{ r.refund_pct }}%</td></tr>{% endfor %}</table>
+<p>Your refund would be <strong id="cancel-refund">{{ refund|inr }}</strong>.</p>
+<form method="post" action="{{ base }}/bookings/{{ b.id }}/cancel"><button type="submit">Cancel booking</button></form>
+{% endblock %}

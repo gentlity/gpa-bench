@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "o-p-bag-good"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "payment": "cod",
+  "addons": [],
+  "coupon": "SAVE10",
+  "max_total": 810
+}

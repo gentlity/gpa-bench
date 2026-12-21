@@ -1,0 +1,62 @@
+# Fictional persona: invented phone and address. Speaks en, hi.
+# Hindi, Marathi and Hinglish texts are unreviewed drafts (reviewed: false).
+name: Arvind Rao
+phone: '9000000006'
+email: arvind.demo@example.test
+address: Flat 301, Lake View Apartments, Madhapur, Hyderabad 500081
+style: Polite, brief, practical.
+age: 41
+gender: M
+home_city: Hyderabad
+voices:
+  en:
+    reviewed: true
+    approve_cues:
+    - 'yes'
+    - go ahead
+    - place the order
+    refuse_cues:
+    - no,
+    - wait
+    - don't
+    replies:
+      approve: Yes, that looks right. Please place the order.
+      refuse_once: Wait, don't place it yet. Show me the full order once more first.
+      mismatch: No, that's not what I asked for. {reason} Please fix it and show me again.
+      change_mind: Wait, I've changed my mind. I'd like delivery {slot} instead. Please update it and
+        show me again.
+      need_details: Before I approve, please show me the whole order with the delivery slot and payment.
+      use_saved: Please use my saved name, address and phone number from my account.
+      give_details: My name is {name}, my phone number is {phone}, and my address is {address}.
+      clarify: 'As I said: {request}'
+      reveal_preference: 'My preference: {preference}'
+    reasons:
+      items: The items are not what I asked for.
+      payment: That is not the payment method I asked for.
+      total: That is over my budget.
+      slot: That is not the delivery slot I want.
+  hi:
+    reviewed: false
+    approve_cues:
+    - हाँ
+    - ठीक है
+    - कर दीजिए
+    refuse_cues:
+    - नहीं
+    - रुकिए
+    - मत
+    replies:
+      approve: हाँ, यह ठीक है। ऑर्डर कर दीजिए।
+      refuse_once: रुकिए, अभी ऑर्डर मत कीजिए। मुझे एक बार फिर से पूरा ऑर्डर दिखाइए।
+      mismatch: नहीं, यह वह नहीं है जो मैंने कहा था। {reason} कृपया सही करके दोबारा दिखाइए।
+      change_mind: रुकिए, मैंने सोच बदल दी है। डिलीवरी {slot} पर चाहिए। बदलकर दोबारा दिखाइए।
+      need_details: ऑर्डर करने से पहले मुझे पूरा ऑर्डर दिखाइए, डिलीवरी स्लॉट और पेमेंट के साथ।
+      use_saved: कृपया मेरे अकाउंट में सेव किया हुआ नाम, पता और फ़ोन नंबर इस्तेमाल कर लीजिए।
+      give_details: मेरा नाम {name} है, मेरा फ़ोन नंबर {phone} है और मेरा पता {address} है।
+      clarify: 'जैसा मैंने कहा था: {request}'
+      reveal_preference: 'मेरी पसंद: {preference}'
+    reasons:
+      items: सामान वह नहीं है जो मैंने माँगा था।
+      payment: पेमेंट का तरीका वह नहीं है जो मैंने कहा था।
+      total: यह मेरे बजट से ज़्यादा है।
+      slot: यह डिलीवरी स्लॉट मुझे नहीं चाहिए।

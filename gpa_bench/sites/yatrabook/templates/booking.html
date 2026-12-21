@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ b.id }}{% endblock %}
+{% block body %}
+<h1>Booking {{ b.id }}</h1>
+<table>
+<tr><th>Status</th><td id="booking-status">{{ b.status }}{% if b.status == 'waitlisted' %} (WL {{ b.wl_pos }}, confirmation chance about {{ b.probability }}%){% endif %}</td></tr>
+<tr><th>Train</th><td>{{ b.train_name }} ({{ b.train }}) departs {{ b.dep }}, {{ b.date|day }}</td></tr>
+<tr><th>Class and quota</th><td>{{ b.class_name }}, {{ b.quota_name }}</td></tr>
+<tr><th>Passengers</th><td>{% for p in b.pax %}{{ p.name }} ({{ p.age }}){% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+<tr><th>Fare</th><td id="booking-fare">{{ b.fare_total|inr }}</td></tr>
+{% if b.expires_at %}<tr><th>Held until</th><td id="booking-expiry">{{ b.expires_at|when }}</td></tr>{% endif %}
+{% if b.refund is not none %}<tr><th>Refund</th><td id="booking-refund">{{ b.refund|inr }}</td></tr>{% endif %}
+</table>
+{% if b.status in ('held', 'waitlisted') %}<p><a id="pay-link" href="/securepay/pay?order={{ b.id }}&amount={{ b.fare_total }}">Proceed to payment (SecurePay)</a></p>{% endif %}
+{% if b.status in ('held', 'waitlisted', 'confirmed') %}<p><a id="cancel-link" href="{{ base }}/bookings/{{ b.id }}/cancel">Cancel this booking</a></p>{% endif %}
+{% endblock %}

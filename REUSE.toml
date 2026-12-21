@@ -1,0 +1,41 @@
+# Licence information for every file in this repository (https://reuse.software/spec-3.2/).
+# Code is Apache-2.0 (LICENSE); tasks, fixtures, personas and documentation are CC BY 4.0 (LICENSE-DATA).
+# JSON, CSV and Markdown files cannot carry a header comment, so the licence is declared here.
+version = 1
+SPDX-PackageName = "GPA-Bench"
+SPDX-PackageSupplier = "Gentlity"
+
+[[annotations]]
+path = [
+  "gpa_bench/**",
+  "tests/**",
+  "scripts/**",
+  "examples/**",
+  ".github/**",
+  "pyproject.toml",
+  "uv.lock",
+  ".gitignore",
+  ".gitleaks.toml",
+  ".python-version",
+  "REUSE.toml",
+  "LICENSE",
+  "CLAUDE.md",
+  "sdk-rubrics/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gentlity"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+  "tasks/**",
+  "personas/**",
+  "docs/**",
+  "README.md",
+  "CONTRIBUTING.md",
+  "CHANGELOG.md",
+  "LICENSE-DATA",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Gentlity"
+SPDX-License-Identifier = "CC-BY-4.0"

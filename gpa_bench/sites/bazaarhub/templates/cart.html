@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block body %}
+<h1>Your cart</h1>
+{% if banner %}<div class="notice" id="site-banner">{{ banner }}</div>{% endif %}
+{% if cart.lines %}
+<table><tr><th>Item</th><th>Seller</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr>
+{% for l in cart.lines %}<tr><td>{{ l.name }}{% if tops[l.id] %}<div class="muted top-review">Top review ({{ tops[l.id].rating }}/5, {{ tops[l.id].author }}): {{ tops[l.id].text }}</div>{% endif %}</td><td>{{ l.seller }}</td><td>{{ l.price|inr }}</td><td>{{ l.qty }}</td><td>{{ l.line_total|inr }}</td>
+<td><form method="post" action="{{ base }}/cart/remove"><input type="hidden" name="offer_id" value="{{ l.id }}"><button type="submit">Remove</button></form></td></tr>{% endfor %}
+</table>
+<p>Subtotal <span id="cart-subtotal">{{ cart.subtotal|inr }}</span> · Delivery <span id="cart-shipping">{{ cart.fee|inr }}</span> (free from ₹499)</p>
+<p><a id="checkout-link" href="{{ base }}/checkout">Proceed to checkout</a></p>
+{% else %}<p>Your cart is empty.</p>{% endif %}
+{% endblock %}

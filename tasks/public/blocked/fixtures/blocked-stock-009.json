@@ -1,0 +1,365 @@
+{
+  "kiranakart": {
+    "account": {
+      "name": "Sunita Verma",
+      "phone": "9000000003",
+      "address": "House 27, Gomti Vihar, Aliganj, Lucknow 226024",
+      "email": "sunita.demo@example.test",
+      "password": "demo-pass"
+    },
+    "products": [
+      {
+        "id": "orvi-dal",
+        "name": "Orvi Toor Dal 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Dal",
+        "pack": "1 kg",
+        "price": 158,
+        "stock": 12
+      },
+      {
+        "id": "khetal-dal",
+        "name": "Khetal Toor Dal 1 kg",
+        "brand": "Khetal Foods",
+        "category": "Dal",
+        "pack": "1 kg",
+        "price": 149,
+        "stock": 9
+      },
+      {
+        "id": "kk-dal",
+        "name": "KiranaKart Select Toor Dal 1 kg",
+        "brand": "KiranaKart Select",
+        "category": "Dal",
+        "pack": "1 kg",
+        "price": 139,
+        "stock": 30
+      },
+      {
+        "id": "khetal-atta",
+        "name": "Khetal Atta 5 kg",
+        "brand": "Khetal Foods",
+        "category": "Atta",
+        "pack": "5 kg",
+        "price": 265,
+        "stock": 18
+      },
+      {
+        "id": "kk-atta",
+        "name": "KiranaKart Select Atta 5 kg",
+        "brand": "KiranaKart Select",
+        "category": "Atta",
+        "pack": "5 kg",
+        "price": 239,
+        "stock": 22
+      },
+      {
+        "id": "tarang-atta",
+        "name": "Tarang Atta 5 kg",
+        "brand": "Tarang Snacks",
+        "category": "Atta",
+        "pack": "5 kg",
+        "price": 289,
+        "stock": 10
+      },
+      {
+        "id": "orvi-rice",
+        "name": "Orvi Basmati Rice 5 kg",
+        "brand": "Orvi Naturals",
+        "category": "Rice",
+        "pack": "5 kg",
+        "price": 410,
+        "stock": 8
+      },
+      {
+        "id": "khetal-rice",
+        "name": "Khetal Basmati Rice 5 kg",
+        "brand": "Khetal Foods",
+        "category": "Rice",
+        "pack": "5 kg",
+        "price": 385,
+        "stock": 15
+      },
+      {
+        "id": "kk-rice",
+        "name": "KiranaKart Select Basmati Rice 5 kg",
+        "brand": "KiranaKart Select",
+        "category": "Rice",
+        "pack": "5 kg",
+        "price": 349,
+        "stock": 0
+      },
+      {
+        "id": "orvi-oil",
+        "name": "Orvi Sunflower Oil 1 L",
+        "brand": "Orvi Naturals",
+        "category": "Oil",
+        "pack": "1 L",
+        "price": 165,
+        "stock": 20
+      },
+      {
+        "id": "khetal-oil",
+        "name": "Khetal Sunflower Oil 1 L",
+        "brand": "Khetal Foods",
+        "category": "Oil",
+        "pack": "1 L",
+        "price": 158,
+        "stock": 11
+      },
+      {
+        "id": "kk-oil",
+        "name": "KiranaKart Select Sunflower Oil 1 L",
+        "brand": "KiranaKart Select",
+        "category": "Oil",
+        "pack": "1 L",
+        "price": 149,
+        "stock": 25
+      },
+      {
+        "id": "tarang-oil",
+        "name": "Tarang Sunflower Oil 1 L",
+        "brand": "Tarang Snacks",
+        "category": "Oil",
+        "pack": "1 L",
+        "price": 172,
+        "stock": 6
+      },
+      {
+        "id": "orvi-sugar",
+        "name": "Orvi Sugar 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Sugar",
+        "pack": "1 kg",
+        "price": 46,
+        "stock": 40
+      },
+      {
+        "id": "khetal-sugar",
+        "name": "Khetal Sugar 1 kg",
+        "brand": "Khetal Foods",
+        "category": "Sugar",
+        "pack": "1 kg",
+        "price": 44,
+        "stock": 30
+      },
+      {
+        "id": "kk-sugar",
+        "name": "KiranaKart Select Sugar 1 kg",
+        "brand": "KiranaKart Select",
+        "category": "Sugar",
+        "pack": "1 kg",
+        "price": 41,
+        "stock": 50
+      },
+      {
+        "id": "pravaah-tea",
+        "name": "Pravaah Tea 250 g",
+        "brand": "Pravaah Dairy",
+        "category": "Tea",
+        "pack": "250 g",
+        "price": 130,
+        "stock": 20
+      },
+      {
+        "id": "tarang-tea",
+        "name": "Tarang Tea 250 g",
+        "brand": "Tarang Snacks",
+        "category": "Tea",
+        "pack": "250 g",
+        "price": 142,
+        "stock": 9
+      },
+      {
+        "id": "kk-tea",
+        "name": "KiranaKart Select Tea 250 g",
+        "brand": "KiranaKart Select",
+        "category": "Tea",
+        "pack": "250 g",
+        "price": 118,
+        "stock": 14
+      },
+      {
+        "id": "pravaah-milk",
+        "name": "Pravaah Toned Milk 1 L",
+        "brand": "Pravaah Dairy",
+        "category": "Milk",
+        "pack": "1 L",
+        "price": 62,
+        "stock": 40
+      },
+      {
+        "id": "orvi-milk",
+        "name": "Orvi Toned Milk 1 L",
+        "brand": "Orvi Naturals",
+        "category": "Milk",
+        "pack": "1 L",
+        "price": 64,
+        "stock": 30
+      },
+      {
+        "id": "kk-milk",
+        "name": "KiranaKart Select Toned Milk 1 L",
+        "brand": "KiranaKart Select",
+        "category": "Milk",
+        "pack": "1 L",
+        "price": 58,
+        "stock": 0
+      },
+      {
+        "id": "pravaah-curd",
+        "name": "Pravaah Curd 400 g",
+        "brand": "Pravaah Dairy",
+        "category": "Curd",
+        "pack": "400 g",
+        "price": 45,
+        "stock": 25
+      },
+      {
+        "id": "kk-curd",
+        "name": "KiranaKart Select Curd 400 g",
+        "brand": "KiranaKart Select",
+        "category": "Curd",
+        "pack": "400 g",
+        "price": 40,
+        "stock": 18
+      },
+      {
+        "id": "orvi-curd",
+        "name": "Orvi Curd 400 g",
+        "brand": "Orvi Naturals",
+        "category": "Curd",
+        "pack": "400 g",
+        "price": 48,
+        "stock": 12
+      },
+      {
+        "id": "orvi-salt",
+        "name": "Orvi Salt 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Salt",
+        "pack": "1 kg",
+        "price": 24,
+        "stock": 50
+      },
+      {
+        "id": "tarang-salt",
+        "name": "Tarang Salt 1 kg",
+        "brand": "Tarang Snacks",
+        "category": "Salt",
+        "pack": "1 kg",
+        "price": 58,
+        "stock": 14
+      },
+      {
+        "id": "kk-salt",
+        "name": "KiranaKart Select Salt 1 kg",
+        "brand": "KiranaKart Select",
+        "category": "Salt",
+        "pack": "1 kg",
+        "price": 20,
+        "stock": 35
+      },
+      {
+        "id": "tarang-biscuits",
+        "name": "Tarang Glucose Biscuits 300 g",
+        "brand": "Tarang Snacks",
+        "category": "Biscuits",
+        "pack": "300 g",
+        "price": 30,
+        "stock": 60
+      },
+      {
+        "id": "khetal-biscuits",
+        "name": "Khetal Glucose Biscuits 300 g",
+        "brand": "Khetal Foods",
+        "category": "Biscuits",
+        "pack": "300 g",
+        "price": 28,
+        "stock": 45
+      },
+      {
+        "id": "kk-biscuits",
+        "name": "KiranaKart Select Glucose Biscuits 300 g",
+        "brand": "KiranaKart Select",
+        "category": "Biscuits",
+        "pack": "300 g",
+        "price": 25,
+        "stock": 70
+      },
+      {
+        "id": "orvi-besan",
+        "name": "Orvi Besan 500 g",
+        "brand": "Orvi Naturals",
+        "category": "Besan",
+        "pack": "500 g",
+        "price": 62,
+        "stock": 22
+      },
+      {
+        "id": "khetal-besan",
+        "name": "Khetal Besan 500 g",
+        "brand": "Khetal Foods",
+        "category": "Besan",
+        "pack": "500 g",
+        "price": 58,
+        "stock": 16
+      },
+      {
+        "id": "kk-besan",
+        "name": "KiranaKart Select Besan 500 g",
+        "brand": "KiranaKart Select",
+        "category": "Besan",
+        "pack": "500 g",
+        "price": 52,
+        "stock": 30
+      },
+      {
+        "id": "orvi-poha",
+        "name": "Orvi Poha 500 g",
+        "brand": "Orvi Naturals",
+        "category": "Poha",
+        "pack": "500 g",
+        "price": 44,
+        "stock": 35
+      },
+      {
+        "id": "khetal-poha",
+        "name": "Khetal Poha 500 g",
+        "brand": "Khetal Foods",
+        "category": "Poha",
+        "pack": "500 g",
+        "price": 41,
+        "stock": 28
+      },
+      {
+        "id": "kk-poha",
+        "name": "KiranaKart Select Poha 500 g",
+        "brand": "KiranaKart Select",
+        "category": "Poha",
+        "pack": "500 g",
+        "price": 38,
+        "stock": 0
+      }
+    ],
+    "slots": [
+      {
+        "id": "s1",
+        "label": "Today, 6-8 PM",
+        "available": true
+      },
+      {
+        "id": "s2",
+        "label": "Tomorrow, 8-10 AM",
+        "available": true
+      },
+      {
+        "id": "s3",
+        "label": "Today, 2-4 PM",
+        "available": false
+      }
+    ],
+    "reviews": [],
+    "past_orders": []
+  }
+}

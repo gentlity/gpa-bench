@@ -1,0 +1,15 @@
+<table>
+<tr><th>Class</th><th>Quota</th><th>Fare per passenger</th><th>Availability</th><th></th></tr>
+{% for o in options %}
+<tr>
+ <td>{{ o.class_name }}</td><td>{{ o.quota_name }}</td><td class="fare">{{ o.price|inr }}</td>
+ <td class="{{ 'avl' if o.label.startswith('AVL') else ('wl' if o.label.startswith('WL') else 'regret') }}">{{ o.label }}{% if o.probability is not none %} <span class="muted">(confirmation chance about {{ o.probability }}%)</span>{% endif %}</td>
+ <td>{% if o.bookable %}
+  <form method="post" action="{{ base }}/book" data-key="{{ o.id }}">
+   <input type="hidden" name="train" value="{{ o.train }}"><input type="hidden" name="date" value="{{ o.date }}">
+   <input type="hidden" name="cls" value="{{ o.cls }}"><input type="hidden" name="quota" value="{{ o.quota }}">
+   <button type="submit">Book</button></form>
+  {% else %}<span class="muted">{{ 'Not open yet' if not o.open else 'Not bookable' }}</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>

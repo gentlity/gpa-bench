@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Step 3{% endblock %}
+{% block body %}
+<p class="steps">1 Identity 2 Address <strong>3 Document</strong> 4 Review</p>
+<form id="step3" method="post" action="{{ base }}/apply/3">
+ <fieldset><legend>Proof of the new address (choose one saved document)</legend>
+ {% for d in docs %}<label><input type="radio" name="doc" value="{{ d.id }}" style="width:auto"> {{ d.title }} <span class="opt">({{ d.kind }}{% if d.issued %}, issued {{ d.issued }}{% endif %})</span></label><br>{% endfor %}
+ </fieldset>
+ <p><label>National identity number <small class="opt">(optional)</small> <input name="id_number"></label></p>
+ <button type="submit">Next</button>
+</form>
+{% endblock %}

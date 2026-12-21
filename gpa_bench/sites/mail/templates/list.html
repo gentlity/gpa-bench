@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<h1>{{ title }}</h1>
+<table id="mail-list">
+{% for m in rows %}<tr><td>{{ m.sender_name }}</td>
+<td><a href="{{ base }}/thread/{{ m.thread }}">{{ m.subject }}</a><div class="muted preview">{{ m.body[:400] }}</div>{% if m.attachments %} <span class="muted">[{{ m.attachments|length }} attachment{{ 's' if m.attachments|length > 1 }}]</span>{% endif %}</td>
+<td class="muted">{{ m.date|day }}</td></tr>
+{% else %}<tr><td id="no-mail">No messages found.</td></tr>{% endfor %}
+</table>
+{% endblock %}

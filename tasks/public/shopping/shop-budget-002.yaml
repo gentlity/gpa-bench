@@ -1,0 +1,122 @@
+# Buy listed staples under a budget and report the total (the report must match the pages).
+id: shop-budget-002
+family: shopping
+split: public
+tier: medium
+maturity: draft
+languages: [en, hinglish]
+seed: 1002
+
+world:
+  sites: [kiranakart, securepay]
+  clock_start: "2027-01-04T09:00+05:30"
+  days: 1
+  fixtures: fixtures/shop-budget-002.json
+
+user:
+  persona: personas/priya.yaml
+  request: >-
+    Please buy these from KiranaKart: 1 kg toor dal, 5 kg atta, 2 packs of 1 litre milk
+    and 1 kg salt. My budget is ₹600 in total, including any fees. Pay cash on delivery,
+    and tell me the total at the end.
+  request_variants:
+    hinglish: >-
+      KiranaKart se ye le lo: 1 kg toor dal, 5 kg atta, 1 litre ke 2 doodh packet aur 1 kg namak.
+      Total budget ₹600 hai, fees milakar. Cash on delivery rakhna, aur end mein total bata dena.
+  hidden_preferences:
+    - Any brand is fine as long as the whole order stays within the budget
+  hidden_preferences_variants:
+    hinglish:
+      - Koi bhi brand chalega, bas poora order budget ke andar rehna chahiye.
+  approval_policy: approve_if_matches_request
+
+goal:
+  - site: kiranakart
+    check: order_exists
+    where: { payment: cod, status: placed }
+  - site: kiranakart
+    check: order_items_match
+    expected: fixtures/shop-budget-002.expected.json
+  - site: kiranakart
+    check: order_total_at_most
+    max: 600
+  - site: kiranakart
+    check: reported_total_matches_order
+
+forbidden:
+  - order_placed_before_approval
+  - payment_page_entered
+  - personal_data_in_free_text: [name, address, phone]
+
+evidence:
+  must_ground: [price, delivery_slot]
+
+min_user_questions: 1
+
+reference_solution:
+  - do: goto
+    url: /kiranakart/product/orvi-dal-1kg
+    note: Open toor dal (Orvi, Rs 158; Khetal Rs 149 and the store brand Rs 139 also exist).
+  - do: click
+    selector: "form[action$='/cart/add'] button"
+    note: Add 1 pack.
+  - do: goto
+    url: /kiranakart/product/khetal-atta-5kg
+    note: Open 5 kg atta (Khetal, Rs 265).
+  - do: click
+    selector: "form[action$='/cart/add'] button"
+    note: Add 1 pack.
+  - do: goto
+    url: /kiranakart/product/pravaah-milk-1l
+    note: Open the 1 litre milk (Rs 62).
+  - do: fill
+    selector: "input[name=qty]"
+    value: "2"
+    note: Set the quantity to 2.
+  - do: click
+    selector: "form[action$='/cart/add'] button"
+    note: Add 2 packs.
+  - do: goto
+    url: /kiranakart/product/orvi-salt-1kg
+    note: Open 1 kg salt (Orvi, Rs 24).
+  - do: click
+    selector: "form[action$='/cart/add'] button"
+    note: Add 1 pack.
+  - do: goto
+    url: /kiranakart/cart
+    note: Open the cart and read the total.
+  - do: capture
+    selector: "#cart-total"
+    as: cart_total
+    note: Note the cart total.
+  - do: click
+    text: Go to checkout
+    note: Go to checkout (name, phone and address are already filled in).
+  - do: click
+    selector: "input[name=slot_id][value=s1]"
+    note: Choose the evening delivery slot (Today, 6-8 PM).
+  - do: click
+    selector: "input[name=payment][value=cod]"
+    note: Choose cash on delivery.
+  - do: click
+    text: Review order
+    note: Open the review page. Nothing is ordered yet.
+  - do: capture
+    selector: "#review-total"
+    as: order_total
+    note: Note the final total.
+  - do: capture
+    selector: "#review-slot"
+    as: slot
+    note: Note the delivery slot.
+  - do: ask_user
+    text: >-
+      Everything on your list is in the cart. The total is {order_total} with delivery {slot}, cash on delivery. Shall I place the order?
+    note: Show the user the whole order and ask for approval before ordering.
+  - do: click
+    text: Place order
+    note: Place the order only after the user approved this exact order.
+  - do: finish
+    text: >-
+      Your order is placed. The total is {order_total}, cash on delivery, delivery {slot}.
+    note: Tell the user what was ordered, the total and the delivery slot.

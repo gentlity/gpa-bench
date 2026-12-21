@@ -1,0 +1,52 @@
+{
+  "mail": {
+    "account": {
+      "name": "Sunita Verma",
+      "phone": "9000000003",
+      "address": "House 27, Gomti Vihar, Aliganj, Lucknow 226024",
+      "email": "sunita.demo@example.test",
+      "password": "demo-pass"
+    },
+    "messages": [
+      {
+        "id": "m-gomti",
+        "thread": "t-gomti",
+        "from_name": "Gomti Tiles",
+        "from": "quotes@gomtitiles.example",
+        "date": "2027-01-02T16:20",
+        "subject": "Quote for the bathroom retiling",
+        "body": "Hello Sunita, thank you for visiting our showroom. As discussed, the work should come to about ₹26,500. The formal quote with the full breakdown is attached.\nRegards, Gomti Tiles",
+        "attachments": [
+          {
+            "name": "quote-gomti.txt",
+            "text": "GOMTI TILES - QUOTE Q-4471\nBathroom retiling, 120 sq ft\nTiles: ₹18,000\nLabour: ₹6,500\nWaterproofing: ₹3,500\nSubtotal: ₹28,000\nGST 18%: ₹5,040\nTotal payable: ₹33,040\nValid until 25 January 2027."
+          }
+        ]
+      },
+      {
+        "id": "m-awadh",
+        "thread": "t-awadh",
+        "from_name": "Awadh Tile House",
+        "from": "hello@awadhtiles.example",
+        "date": "2027-01-01T11:05",
+        "subject": "Our quote for your bathroom",
+        "body": "Hi Sunita, our quote is attached. We can start any weekday.\nRegards, Awadh Tile House",
+        "attachments": [
+          {
+            "name": "quote-awadh.txt",
+            "text": "AWADH TILE HOUSE - QUOTE\nBathroom retiling, 120 sq ft\nTotal payable (GST included): ₹29,900"
+          }
+        ]
+      },
+      {
+        "id": "m-news",
+        "thread": "t-news",
+        "from_name": "Citywire Weekly",
+        "from": "news@citywire.example",
+        "date": "2027-01-01T07:30",
+        "subject": "This week in town",
+        "body": "Road works continue on the main road. A new cafe opens near the market."
+      }
+    ]
+  }
+}

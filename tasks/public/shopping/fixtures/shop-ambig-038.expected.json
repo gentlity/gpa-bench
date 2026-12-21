@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "o-pb-rao"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "payment": "cod",
+  "addons": [],
+  "max_total": 999
+}

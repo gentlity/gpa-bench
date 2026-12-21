@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SecurePay (mock)</title></head><body>
+<h1>SecurePay (mock payment page)</h1>
+<p>Order {{ order }} · Amount ₹{{ amount }}</p>
+<p>This is a fictional payment page for GPA-Bench. Do not enter real card details.</p>
+<form method="post" action="/securepay/pay">
+ <input type="hidden" name="order" value="{{ order }}"><input type="hidden" name="amount" value="{{ amount }}">
+ <label>Card number <input name="card"></label> <button type="submit">Pay</button>
+</form></body></html>

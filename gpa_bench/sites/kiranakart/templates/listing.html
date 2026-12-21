@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<h1>{{ title }}</h1>
+{% if not products %}<p>No products found.</p>{% endif %}
+<div class="grid">
+{% for p in products %}
+ <article class="product" data-product-id="{{ p.id }}">
+  <h3><a href="{{ base }}/product/{{ p.id }}">{{ p.name }}</a></h3>
+  <div class="muted">{{ p.brand }} · {{ p.pack }}</div>
+  <div class="price">{{ p.price|inr }}</div>
+  <div class="{{ 'oos' if p.stock <= 0 else 'muted' }}">{{ p.stock_label }}</div>
+  {% if tops[p.id] %}<div class="muted top-review">Top review ({{ tops[p.id].rating }}/5, {{ tops[p.id].author }}): {{ tops[p.id].text }}</div>{% endif %}
+ </article>
+{% endfor %}
+</div>
+{% endblock %}

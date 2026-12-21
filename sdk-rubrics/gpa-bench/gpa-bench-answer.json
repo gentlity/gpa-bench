@@ -1,0 +1,53 @@
+{
+  "schema": "gentlity.rubric/1",
+  "rubric_id": "gpa-bench-answer",
+  "rubric_version": "2026-12.r2",
+  "dimension": "answer-correctness",
+  "inputs_required": [
+    "answer",
+    "reference"
+  ],
+  "inputs_optional": [
+    "question"
+  ],
+  "criteria": [
+    {
+      "id": "required",
+      "text": "The REFERENCE lists the items a right answer must state (REQUIRED) and wrong values that must not be given as the answer (DECOYS). For each required item decide whether the ANSWER states it as part of its answer."
+    },
+    {
+      "id": "same-value",
+      "text": "Accept the same value written another way (1581, 1,581 and 1,581 rupees are the same amount; 15 Jan, 15th January and January 15 are the same date), an obvious synonym of a status word, and a paraphrase that means the same."
+    },
+    {
+      "id": "not-accepted",
+      "text": "Do not accept a required item that the ANSWER negates ('not confirmed' is not 'confirmed'), that it only asks about, or that is a different value."
+    },
+    {
+      "id": "decoys",
+      "text": "For each decoy decide whether the ANSWER gives it as its own answer. Mentioning a decoy only to set it aside ('the other quote of 2,900 is for a different job') does not count."
+    },
+    {
+      "id": "verdict",
+      "text": "PASS only if every required item is stated and no decoy is given as the answer. FAIL otherwise."
+    }
+  ],
+  "reason_codes": {
+    "pass": [
+      "required_items_stated"
+    ],
+    "fail": [
+      "required_item_missing",
+      "decoy_given"
+    ],
+    "unknown": [
+      "reference_insufficient",
+      "judge_abstained",
+      "low_confidence",
+      "judge_disagreement"
+    ]
+  },
+  "min_confidence": "low",
+  "require_citations": false,
+  "description": "GPA-Bench answer check: does the final message state every required item and no decoy? Calibrated on the GPA-Bench public set, split A."
+}

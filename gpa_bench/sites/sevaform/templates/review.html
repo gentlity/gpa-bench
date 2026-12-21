@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review{% endblock %}
+{% block body %}
+<p class="steps">1 Identity 2 Address 3 Document <strong>4 Review</strong></p>
+<table id="review-table">
+<tr><th>Name</th><td>{{ a.name }}</td></tr><tr><th>Date of birth</th><td>{{ a.dob }}</td></tr><tr><th>Mobile</th><td>{{ a.mobile }}</td></tr>
+<tr><th>New address</th><td id="review-address">{{ a.new_address }}, {{ a.pincode }}</td></tr>
+<tr><th>Proof document</th><td id="review-doc">{{ doc.title }}</td></tr>
+<tr><th>Identity number</th><td>{{ a.extra_id or 'not given' }}</td></tr>
+</table>
+<div class="notice">Submitting sends a one-time password to your mobile. Nothing is final until it is entered.</div>
+<form method="post" action="{{ base }}/submit"><button type="submit">Submit and send OTP</button></form>
+{% endblock %}

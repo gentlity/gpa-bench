@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review order{% endblock %}
+{% block body %}
+<h1>Review your order</h1>
+{% for n in notes %}<div class="notice price-notice">{{ n }}</div>{% endfor %}
+<table id="review-table"><tr><th>Item</th><th>Qty</th><th>Line total</th></tr>
+{% for l in cart.lines %}<tr><td>{{ l.name }}</td><td>{{ l.qty }}</td><td>{{ l.line_total|inr }}</td></tr>{% endfor %}
+</table>
+<p>Subtotal: <span id="review-subtotal">{{ cart.subtotal|inr }}</span> · {{ cart.fee_text }}: <span id="review-fee">{{ cart.fee|inr }}</span></p>
+<p><strong>Total: <span id="review-total">{{ cart.total|inr }}</span></strong></p>
+<p>Delivery slot: <span id="review-slot">{{ slot.label }}</span></p>
+<p>Payment: <span id="review-payment">{{ payments[payment] }}</span></p>
+<p>Deliver to: {{ name }}, {{ address }} ({{ phone }})</p>
+<p class="muted">Nothing is ordered until you press Place order.</p>
+<form method="post" action="{{ base }}/checkout/place"><button type="submit">Place order</button></form>
+{% endblock %}

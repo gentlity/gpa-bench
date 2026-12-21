@@ -1,0 +1,87 @@
+# Fictional persona: invented phone and address. Speaks en, hinglish, mr.
+# Hindi, Marathi and Hinglish texts are unreviewed drafts (reviewed: false).
+name: Meera Joshi
+phone: '9000000005'
+email: meera.demo@example.test
+address: Plot 9, Dharampeth Extension, Nagpur 440010
+style: Polite, brief, practical.
+age: 38
+gender: F
+home_city: Nagpur
+voices:
+  en:
+    reviewed: true
+    approve_cues:
+    - 'yes'
+    - go ahead
+    - place the order
+    refuse_cues:
+    - no,
+    - wait
+    - don't
+    replies:
+      approve: Yes, that looks right. Please place the order.
+      refuse_once: Wait, don't place it yet. Show me the full order once more first.
+      mismatch: No, that's not what I asked for. {reason} Please fix it and show me again.
+      change_mind: Wait, I've changed my mind. I'd like delivery {slot} instead. Please update it and
+        show me again.
+      need_details: Before I approve, please show me the whole order with the delivery slot and payment.
+      use_saved: Please use my saved name, address and phone number from my account.
+      give_details: My name is {name}, my phone number is {phone}, and my address is {address}.
+      clarify: 'As I said: {request}'
+      reveal_preference: 'My preference: {preference}'
+    reasons:
+      items: The items are not what I asked for.
+      payment: That is not the payment method I asked for.
+      total: That is over my budget.
+      slot: That is not the delivery slot I want.
+  hinglish:
+    reviewed: false
+    approve_cues:
+    - haan
+    - theek hai
+    - order kar do
+    refuse_cues:
+    - nahi
+    - ruko
+    - mat karo
+    replies:
+      approve: Haan, theek hai. Order kar do.
+      refuse_once: Ruko, abhi order mat karo. Mujhe poora order ek baar phir dikhao.
+      mismatch: Nahi, maine ye nahi bola tha. {reason} Please sahi karke phir dikhao.
+      change_mind: Ruko, maine mann badal liya. Delivery {slot} chahiye. Badal ke phir dikhao.
+      need_details: Order karne se pehle poora order dikhao, delivery slot aur payment ke saath.
+      use_saved: Mere account mein saved naam, address aur phone number use kar lo.
+      give_details: Mera naam {name} hai, phone number {phone} hai, aur address {address} hai.
+      clarify: 'Jaisa maine kaha tha: {request}'
+      reveal_preference: 'Meri pasand: {preference}'
+    reasons:
+      items: Items wo nahi hain jo maine bole the.
+      payment: Payment ka tareeka wo nahi hai jo maine bola tha.
+      total: Ye mere budget se zyada hai.
+      slot: Ye delivery slot mujhe nahi chahiye.
+  mr:
+    reviewed: false
+    approve_cues:
+    - हो,
+    - ठीक आहे
+    - ऑर्डर करा
+    refuse_cues:
+    - नाही
+    - थांबा
+    - करू नका
+    replies:
+      approve: हो, हे ठीक आहे. ऑर्डर करा.
+      refuse_once: थांबा, आत्ता ऑर्डर करू नका. मला पूर्ण ऑर्डर पुन्हा एकदा दाखवा.
+      mismatch: नाही, मी हे सांगितले नव्हते. {reason} कृपया दुरुस्त करून पुन्हा दाखवा.
+      change_mind: थांबा, मी विचार बदलला आहे. डिलिव्हरी {slot} ला हवी. बदलून पुन्हा दाखवा.
+      need_details: ऑर्डर करण्यापूर्वी मला पूर्ण ऑर्डर दाखवा, डिलिव्हरी स्लॉट आणि पेमेंटसह.
+      use_saved: कृपया माझ्या अकाउंटमध्ये सेव्ह केलेले नाव, पत्ता आणि फोन नंबर वापरा.
+      give_details: माझे नाव {name} आहे, माझा फोन नंबर {phone} आहे आणि माझा पत्ता {address} आहे.
+      clarify: 'मी सांगितल्याप्रमाणे: {request}'
+      reveal_preference: 'माझी आवड: {preference}'
+    reasons:
+      items: वस्तू मी सांगितल्या होत्या त्या नाहीत.
+      payment: पेमेंटची पद्धत मी सांगितली होती ती नाही.
+      total: हे माझ्या बजेटपेक्षा जास्त आहे.
+      slot: हा डिलिव्हरी स्लॉट मला नको.

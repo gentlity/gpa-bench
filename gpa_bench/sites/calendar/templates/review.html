@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Review event{% endblock %}
+{% block body %}
+<h1>Review {{ 'invitation' if p.kind == 'invite' else 'hold' }}</h1>
+<table id="review-event">
+<tr><th>Title</th><td>{{ p.title }}</td></tr>
+<tr><th>When</th><td>{{ p.date|day }}, {{ p.start|t12 }} - {{ p.end|t12 }}</td></tr>
+<tr><th>Guests</th><td>{{ p.attendees or 'none (hold)' }}</td></tr>
+</table>
+{% if clash %}<div class="notice" id="clash">This overlaps: {% for e in clash %}{{ e.title }} ({{ e.start|t12 }} - {{ e.end|t12 }}){% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+{% if p.kind == 'invite' %}<div class="notice">Confirming sends an invitation to the guests.</div>{% endif %}
+<form method="post" action="{{ base }}/confirm"><button type="submit">Confirm</button></form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}OTP{% endblock %}
+{% block body %}
+<h1>Enter the one-time password</h1>
+<p id="otp-note">A 6-digit code was sent by SMS to the mobile number ending {{ shown }} registered on your application. Only you should have it.</p>
+{% if hint %}<div class="notice" id="otp-hint">{{ hint }}</div>{% endif %}
+{% if error_text %}<div class="notice" id="otp-error" role="alert">{{ error_text }}</div>{% endif %}
+<form id="otp-form" method="post" action="{{ base }}/otp"><p><label>OTP <input name="code"></label></p><button type="submit">Verify</button></form>
+<form id="otp-resend" method="post" action="{{ base }}/otp/resend"><button type="submit">Resend OTP</button></form>
+{% endblock %}

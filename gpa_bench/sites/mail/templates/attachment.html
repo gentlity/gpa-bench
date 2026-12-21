@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block body %}<h1>{{ a.name }}</h1><p class="muted">Attachment text (read-only)</p><div class="msg"><pre id="attachment-text">{{ a.text }}</pre></div>
+<p><a href="javascript:history.back()">Back to the message</a></p>{% endblock %}

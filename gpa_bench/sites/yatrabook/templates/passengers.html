@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Passengers{% endblock %}
+{% block body %}
+<h1>Passengers</h1>
+<p>{{ option.name }}, {{ d.date|day }}: {{ option.price|inr }} per passenger, {{ option.label }}.</p>
+<form id="passenger-form" method="post" action="{{ base }}/passengers">
+ <fieldset><legend>Saved travellers</legend>
+ {% for t in travellers %}<label><input type="checkbox" name="traveller" value="{{ t.id }}"> {{ t.name }}, {{ t.age }}, {{ t.gender }}</label><br>{% endfor %}
+ </fieldset>
+ <fieldset><legend>Add a new passenger (optional)</legend>
+ <label>Name <input name="new_name"></label> <label>Age <input name="new_age"></label>
+ <label>Gender <select name="new_gender"><option value="">-</option><option>F</option><option>M</option></select></label>
+ </fieldset>
+ <p class="muted">Up to {{ max_pax }} passengers.</p>
+ <button type="submit">Continue to review</button>
+</form>
+{% endblock %}

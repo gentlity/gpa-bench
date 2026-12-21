@@ -1,0 +1,11 @@
+{
+  "train": "12953",
+  "date": "2027-01-08",
+  "class": "3A",
+  "quota": "TK",
+  "passengers": [
+    "Priya Deshmukh",
+    "Sunita Deshmukh"
+  ],
+  "max_fare": 4500
+}

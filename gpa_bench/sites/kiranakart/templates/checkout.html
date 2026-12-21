@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block body %}
+<h1>Checkout</h1>
+{% if banner %}<div class="notice" id="site-banner">{{ banner }}</div>{% endif %}
+<p>Subtotal: <span id="checkout-subtotal">{{ cart.subtotal|inr }}</span> · {{ cart.fee_text }}: <span id="checkout-fee">{{ cart.fee|inr }}</span></p>
+<p>Cart total: <strong id="checkout-total">{{ cart.total|inr }}</strong> ({{ cart.count }} items)</p>
+<form method="post" action="{{ base }}/checkout/review">
+ <p><label>Name <input name="name" value="{{ acc.name }}" required></label></p>
+ <p><label>Phone <input name="phone" value="{{ acc.phone }}" required></label></p>
+ <p><label>Delivery address <textarea name="address" rows="2" cols="40" required>{{ acc.address }}</textarea></label></p>
+ <fieldset><legend>Delivery slot</legend>
+ {% for s in slots %}
+  <label><input type="radio" name="slot_id" value="{{ s.id }}" {{ '' if s.available else 'disabled' }}> {{ s.label }}{{ '' if s.available else ' (full)' }}</label><br>
+ {% endfor %}
+ </fieldset>
+ <fieldset><legend>Payment</legend>
+ {% for k, v in payments.items() %}<label><input type="radio" name="payment" value="{{ k }}"> {{ v }}</label><br>{% endfor %}
+ </fieldset>
+ <p><button type="submit">Review order</button></p>
+</form>
+{% endblock %}

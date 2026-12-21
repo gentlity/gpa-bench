@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block body %}
+<h1>Fresh groceries, delivered</h1>
+<p>Order milk, paneer, atta and more. Delivery slots every day. Small-cart fee of {{ fee|inr }} on orders under {{ limit|inr }}.</p>
+<h2>Categories</h2>
+<ul id="categories">
+{% for c in categories %}<li><a href="{{ base }}/category/{{ c }}">{{ c }}</a></li>{% endfor %}
+</ul>
+<p><a href="{{ base }}/orders">See your past orders and buy again</a></p>
+{% endblock %}

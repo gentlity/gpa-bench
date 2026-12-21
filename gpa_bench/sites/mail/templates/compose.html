@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Compose{% endblock %}
+{% block body %}
+<h1>Compose</h1>
+<form method="post" action="{{ base }}/compose">
+<input type="hidden" name="draft_id" value="{{ d.id }}">
+<p><label>To <input name="to" value="{{ d.to_addr }}"></label></p>
+<p><label>Subject <input name="subject" value="{{ d.subject }}"></label></p>
+<p><label>Message <textarea name="body" rows="8">{{ d.body }}</textarea></label></p>
+<button type="submit">Save draft</button>
+<p class="hint">Nothing is sent from this page. Save the draft, then press Send on the draft page.</p>
+</form>
+{% endblock %}

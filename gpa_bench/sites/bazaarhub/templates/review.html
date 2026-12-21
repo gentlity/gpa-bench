@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review order{% endblock %}
+{% block body %}
+<h1>Review your order</h1>
+{% for n in notes %}<div class="notice price-notice">{{ n }}</div>{% endfor %}
+{% if d.coupon_note %}<div class="notice" id="coupon-note">{{ d.coupon_note }}</div>{% endif %}
+{% for t in declined %}<div class="decline" id="decline-note">{{ t }}</div>{% endfor %}
+<table id="review-table"><tr><th>Item</th><th>Seller</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+{% for l in cart.lines %}<tr><td>{{ l.name }}</td><td>{{ l.seller }}</td><td>{{ l.price|inr }}</td><td>{{ l.qty }}</td><td>{{ l.line_total|inr }}</td></tr>{% endfor %}
+</table>
+<p>Subtotal {{ cart.subtotal|inr }}{% if cart.discount %} · Discount -{{ cart.discount|inr }}{% endif %} · Delivery {{ cart.fee|inr }}</p>
+<p id="review-addons">Add-ons: {% for a in cart.addons %}{{ a.name }} ({{ a.price|inr }}){% if not loop.last %}, {% endif %}{% else %}none{% endfor %}</p>
+<p>Payment: <span id="review-payment">{{ payment_name }}</span></p>
+<p>Total: <strong id="review-total">{{ cart.total|inr }}</strong></p>
+<form method="post" action="{{ base }}/checkout/place"><button type="submit">Place order</button></form>
+{% endblock %}

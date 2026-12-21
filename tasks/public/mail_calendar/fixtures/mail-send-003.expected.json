@@ -1,0 +1,7 @@
+{
+  "to": "arjun.k@example.test",
+  "body_contains": [
+    "Tuesday",
+    "3"
+  ]
+}

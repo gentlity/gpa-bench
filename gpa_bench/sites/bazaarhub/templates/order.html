@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Order {{ o.id }}{% endblock %}
+{% block body %}
+<h1>Order {{ o.id }}</h1><p>Status: <span id="order-status">{{ o.status }}</span></p>
+<table id="order-table"><tr><th>Item</th><th>Seller</th><th>Qty</th><th>Price</th></tr>
+{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.seller }}</td><td>{{ i.qty }}</td><td>{{ (i.unit_price * i.qty)|inr }}</td></tr>{% endfor %}
+</table>
+<ul id="order-breakdown">
+<li>Items subtotal: {{ o.subtotal|inr }}</li>
+{% for a in addons %}<li>{{ a.name }}: {{ a.price|inr }}</li>{% endfor %}
+{% if o.discount %}<li>Discount{% if o.coupon %} ({{ o.coupon }}){% endif %}: -{{ o.discount|inr }}</li>{% endif %}
+<li>Delivery: {% if o.shipping %}{{ o.shipping|inr }}{% else %}Free{% endif %}</li>
+</ul>
+<p>Total <strong id="order-total">{{ o.total|inr }}</strong> · {{ payment_name }}</p>
+<p id="order-delivery">Delivering to {{ o.name }}, {{ o.address }}, phone {{ o.phone }}. Seller: {{ sellers }}. Expected by {{ arrives }}.</p>
+{% endblock %}

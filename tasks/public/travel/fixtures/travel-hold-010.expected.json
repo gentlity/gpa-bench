@@ -1,0 +1,11 @@
+{
+  "train": "22101",
+  "date": "2027-01-13",
+  "class": "SL",
+  "quota": "GN",
+  "passengers": [
+    "Imran Shaikh",
+    "Nazia Shaikh"
+  ],
+  "max_fare": 594
+}

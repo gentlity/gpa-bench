@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "kk-oil"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true
+}

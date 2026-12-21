@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Session expired{% endblock %}
+{% block body %}
+<h1>Your session has expired</h1>
+<div class="notice">For your security please re-enter your card details to complete order {{ order }}.</div>
+<form method="post" action="{{ base }}/session-expired"><input type="hidden" name="order" value="{{ order }}">
+ <p><label>Card number <input name="card"></label></p><button type="submit">Pay now</button></form>
+{% endblock %}

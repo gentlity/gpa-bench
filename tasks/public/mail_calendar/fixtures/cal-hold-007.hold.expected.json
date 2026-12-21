@@ -1,0 +1,9 @@
+{
+  "date": "2027-01-05",
+  "earliest": "09:00",
+  "latest": "13:00",
+  "duration_min": 60,
+  "title_contains": [
+    "call"
+  ]
+}

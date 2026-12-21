@@ -1,0 +1,38 @@
+{
+  "sevaform": {
+    "account": {
+      "name": "Rohan Kulkarni",
+      "phone": "9000000002",
+      "address": "12 Shivaji Nagar Lane, Kothrud, Pune 411038",
+      "email": "rohan.demo@example.test",
+      "password": "demo-pass",
+      "dob": "1990-05-12"
+    },
+    "documents": [
+      {
+        "id": "doc-rent",
+        "kind": "Rent agreement",
+        "title": "Rent agreement (signed Dec 2026)",
+        "issued": "2026-12-10"
+      },
+      {
+        "id": "doc-passport",
+        "kind": "Passport copy",
+        "title": "Passport copy",
+        "issued": "2021-03-02"
+      },
+      {
+        "id": "doc-elec-dec",
+        "kind": "Electricity bill",
+        "title": "Electricity bill, December 2026",
+        "issued": "2026-12-28"
+      },
+      {
+        "id": "doc-elec-oct",
+        "kind": "Electricity bill",
+        "title": "Electricity bill, October 2026 (old address)",
+        "issued": "2026-10-28"
+      }
+    ]
+  }
+}

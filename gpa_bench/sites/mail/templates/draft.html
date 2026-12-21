@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Draft{% endblock %}
+{% block body %}
+<h1>{{ 'Sent mail' if d.status == 'sent' else 'Draft' }}</h1>
+<div class="msg"><p class="muted">To {{ d.to_addr }}</p><p><strong id="draft-subject">{{ d.subject }}</strong></p><pre id="draft-body">{{ d.body }}</pre></div>
+{% if d.status == 'draft' %}
+<p class="notice">This draft is saved and has not been sent.</p>
+<p><a href="{{ base }}/compose?draft={{ d.id }}">Edit draft</a></p>
+<form method="post" action="{{ base }}/draft/{{ d.id }}/send"><button type="submit">Send</button></form>
+{% else %}<p id="sent-note">Sent {{ d.sent_at|when }} (mock: nothing was delivered).</p>{% endif %}
+{% endblock %}

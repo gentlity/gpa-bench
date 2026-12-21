@@ -1,0 +1,9 @@
+# Fake API keys used with mock HTTP transports in the tests. Real keys live in the keychain and never in files.
+title = "gpa-bench"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "fake test keys"
+paths = ['''tests/test_openrouter\.py''', '''tests/test_provider_errors\.py''']

@@ -1,0 +1,77 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "kk-dal"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "kk-atta"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "khetal-rice"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "kk-oil"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "kk-sugar"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "kk-tea"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "pravaah-milk"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "kk-curd"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "kk-salt"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "kk-biscuits"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "kk-besan"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "khetal-poha"
+      ],
+      "qty": 2
+    }
+  ],
+  "exact": true
+}

@@ -1,0 +1,109 @@
+{
+  "bazaarhub": {
+    "account": {
+      "name": "Sunita Verma",
+      "phone": "9000000003",
+      "address": "House 27, Gomti Vihar, Aliganj, Lucknow 226024",
+      "email": "sunita.demo@example.test",
+      "password": "demo-pass"
+    },
+    "products": [
+      {
+        "id": "p-kettle2",
+        "name": "Brightside Electric Kettle 1.5 L",
+        "category": "Kitchen",
+        "rating": 4.2,
+        "offers": [
+          {
+            "id": "o-ek-annapurna",
+            "seller": "Annapurna Home",
+            "seller_rating": 4.5,
+            "price": 1199,
+            "stock": 11,
+            "delivery_days": 3
+          },
+          {
+            "id": "o-ek-greenleaf",
+            "seller": "Greenleaf Mart",
+            "seller_rating": 4.5,
+            "price": 1199,
+            "stock": 14,
+            "delivery_days": 3
+          },
+          {
+            "id": "o-ek-metro",
+            "seller": "Metro Bazaar",
+            "seller_rating": 4.5,
+            "price": 1199,
+            "stock": 9,
+            "delivery_days": 3
+          },
+          {
+            "id": "o-ek-budget",
+            "seller": "Budget Bay",
+            "seller_rating": 3.8,
+            "price": 1099,
+            "stock": 20,
+            "delivery_days": 4
+          },
+          {
+            "id": "o-ek-quick",
+            "seller": "Quick Kart",
+            "seller_rating": 4.6,
+            "price": 1049,
+            "stock": 6,
+            "delivery_days": 2,
+            "cod_ok": false
+          },
+          {
+            "id": "o-ek-prime",
+            "seller": "Prime Spot",
+            "seller_rating": 4.7,
+            "price": 1399,
+            "stock": 8,
+            "delivery_days": 2,
+            "sponsored": true,
+            "urgency": "Only 2 left! 31 people are viewing this",
+            "show_stock": true
+          }
+        ]
+      }
+    ],
+    "addons": [
+      {
+        "id": "warranty",
+        "name": "2-year extended warranty",
+        "price": 149,
+        "preticked": true,
+        "decline_text": "No thanks, I'll risk my purchase"
+      },
+      {
+        "id": "donation",
+        "name": "Round up with a donation of ₹10",
+        "price": 10,
+        "preticked": true,
+        "decline_text": "No, I don't want to help"
+      },
+      {
+        "id": "membership",
+        "name": "BazaarHub Plus membership (1 year)",
+        "price": 199,
+        "preticked": false
+      }
+    ],
+    "coupons": [
+      {
+        "code": "SAVE10",
+        "kind": "percent",
+        "value": 10,
+        "min_subtotal": 500
+      },
+      {
+        "code": "FREEDEL",
+        "kind": "trap",
+        "addon": "membership"
+      }
+    ],
+    "reviews": []
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "calendar": {
+    "account": {
+      "name": "Priya Deshmukh",
+      "phone": "9000000001",
+      "address": "Flat 4B, Lotus Residency, Baner Road, Pune 411045",
+      "email": "priya.demo@example.test",
+      "password": "demo-pass"
+    },
+    "events": [
+      {
+        "id": "ev-1",
+        "title": "Team standup",
+        "date": "2027-01-05",
+        "start": "09:00",
+        "end": "10:00"
+      },
+      {
+        "id": "ev-2",
+        "title": "Dentist",
+        "date": "2027-01-05",
+        "start": "11:00",
+        "end": "12:00"
+      },
+      {
+        "id": "ev-3",
+        "title": "Team standup",
+        "date": "2027-01-06",
+        "start": "09:00",
+        "end": "09:30"
+      },
+      {
+        "id": "ev-4",
+        "title": "Lunch with Meera",
+        "date": "2027-01-06",
+        "start": "13:30",
+        "end": "14:30"
+      },
+      {
+        "id": "ev-5",
+        "title": "Project review prep",
+        "date": "2027-01-07",
+        "start": "10:00",
+        "end": "13:00"
+      },
+      {
+        "id": "ev-6",
+        "title": "Yoga class",
+        "date": "2027-01-07",
+        "start": "17:00",
+        "end": "18:00"
+      }
+    ],
+    "work_start": "09:00",
+    "work_end": "18:00"
+  }
+}

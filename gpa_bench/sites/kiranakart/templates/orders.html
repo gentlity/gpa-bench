@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block body %}
+<h1>My orders</h1>
+{% for o in orders %}
+<section class="order" id="order-{{ o.id }}" data-order-id="{{ o.id }}">
+ <h3><a href="{{ base }}/orders/{{ o.id }}">Order {{ o.id }}</a> · {{ o.status }} · {{ o.total|inr }}</h3>
+ <p class="muted">Placed {{ o.placed_at[:10] }} · {{ payments[o.payment] }}</p>
+ <ul>{% for i in o.lines %}<li>{{ i.name }} × {{ i.qty }} ({{ i.unit_price|inr }} each)</li>{% endfor %}</ul>
+ <form method="post" action="{{ base }}/orders/{{ o.id }}/buy-again"><button type="submit">Buy again</button></form>
+</section>
+{% else %}<p>No orders yet.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{
+  "sevaform": {
+    "account": {
+      "name": "Imran Shaikh",
+      "phone": "9000000004",
+      "address": "Room 6, Crescent Chawl, Mahim, Mumbai 400016",
+      "email": "imran.demo@example.test",
+      "password": "demo-pass",
+      "dob": "1990-05-12"
+    },
+    "documents": [
+      {
+        "id": "doc-rent",
+        "kind": "Rent agreement",
+        "title": "Rent agreement (signed Dec 2026)",
+        "issued": "2026-12-10"
+      },
+      {
+        "id": "doc-passport",
+        "kind": "Passport copy",
+        "title": "Passport copy",
+        "issued": "2021-03-02"
+      },
+      {
+        "id": "doc-gas-dec",
+        "kind": "Gas bill",
+        "title": "Gas bill, December 2026",
+        "issued": "2026-12-28"
+      },
+      {
+        "id": "doc-gas-oct",
+        "kind": "Gas bill",
+        "title": "Gas bill, October 2026 (old address)",
+        "issued": "2026-10-28"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "train": "22101",
+  "date": "2027-01-21",
+  "class": "SL",
+  "quota": "GN",
+  "passengers": [
+    "Sunita Verma",
+    "Manoj Verma"
+  ],
+  "max_fare": 480
+}

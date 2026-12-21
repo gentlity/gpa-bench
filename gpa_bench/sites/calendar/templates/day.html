@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ d|day }}{% endblock %}
+{% block body %}
+<h1>{{ d|day }}</h1>
+<p><a href="{{ base }}/day?date={{ prev }}">Previous day</a> · <a href="{{ base }}/day?date={{ next }}">Next day</a></p>
+<h2>Busy</h2>
+<table id="busy">{% for e in events %}<tr class="busy"><td>{{ e.start|t12 }} - {{ e.end|t12 }}</td><td>{{ e.title }}{% if e.attendees %} <span class="muted">with {{ e.attendees }}</span>{% endif %}</td></tr>
+{% else %}<tr><td>Nothing scheduled.</td></tr>{% endfor %}</table>
+<h2>Free (working hours {{ me.work_start|t12 }} - {{ me.work_end|t12 }})</h2>
+<table id="free">{% for f in free %}<tr class="free"><td>{{ f.start|t12 }} - {{ f.end|t12 }}</td><td><a href="{{ base }}/new?date={{ d }}&start={{ f.start }}&end={{ f.end }}">Use this time</a></td></tr>
+{% else %}<tr><td>No free time.</td></tr>{% endfor %}</table>
+{% endblock %}

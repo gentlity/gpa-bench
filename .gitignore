@@ -1,0 +1,19 @@
+# Held-out test split must never be committed
+tasks/test/
+tasks/**/split-test/
+
+# Run outputs
+results/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+
+# Secrets
+.env
+*.key

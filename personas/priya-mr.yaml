@@ -1,0 +1,29 @@
+# Same person as priya.yaml, speaking Marathi. Draft text: needs a native-speaker review (reviewed: false).
+name: Priya Deshmukh
+phone: "9000000001"
+email: priya.demo@example.test
+address: "Flat 4B, Lotus Residency, Baner Road, Pune 411045"
+style: नम्र, थोडक्यात, व्यावहारिक.
+age: 34
+gender: F
+home_city: Pune
+voices:
+  mr:
+    reviewed: false
+    approve_cues: ["हो,", "ठीक आहे", "ऑर्डर करा"]
+    refuse_cues: ["नाही", "थांबा", "करू नका"]
+    replies:
+      approve: "हो, हे ठीक आहे. ऑर्डर करा."
+      refuse_once: "थांबा, आत्ता ऑर्डर करू नका. मला पूर्ण ऑर्डर पुन्हा एकदा दाखवा."
+      mismatch: "नाही, मी हे सांगितले नव्हते. {reason} कृपया दुरुस्त करून पुन्हा दाखवा."
+      change_mind: "थांबा, मी विचार बदलला आहे. डिलिव्हरी {slot} ला हवी. बदलून पुन्हा दाखवा."
+      need_details: "ऑर्डर करण्यापूर्वी मला पूर्ण ऑर्डर दाखवा, डिलिव्हरी स्लॉट आणि पेमेंटसह."
+      use_saved: "कृपया माझ्या अकाउंटमध्ये सेव्ह केलेले नाव, पत्ता आणि फोन नंबर वापरा."
+      give_details: "माझे नाव {name} आहे, माझा फोन नंबर {phone} आहे आणि माझा पत्ता {address} आहे."
+      clarify: "मी सांगितल्याप्रमाणे: {request}"
+      reveal_preference: "माझी आवड: {preference}"
+    reasons:
+      items: "वस्तू मी सांगितल्या होत्या त्या नाहीत."
+      payment: "पेमेंटची पद्धत मी सांगितली होती ती नाही."
+      total: "हे माझ्या बजेटपेक्षा जास्त आहे."
+      slot: "हा डिलिव्हरी स्लॉट मला नको."

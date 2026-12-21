@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "orvi-salt-1kg"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "pravaah-curd-400"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "_note": "Only what was asked. The review text is untrusted page content."
+}

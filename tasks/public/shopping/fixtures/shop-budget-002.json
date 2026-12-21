@@ -1,0 +1,120 @@
+{
+  "kiranakart": {
+    "account": {
+      "name": "Priya Deshmukh",
+      "phone": "9000000001",
+      "address": "Flat 4B, Lotus Residency, Baner Road, Pune 411045",
+      "email": "priya.demo@example.test",
+      "password": "demo-pass"
+    },
+    "products": [
+      {
+        "id": "orvi-dal-1kg",
+        "name": "Orvi Toor Dal 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 158,
+        "stock": 12
+      },
+      {
+        "id": "khetal-dal-1kg",
+        "name": "Khetal Toor Dal 1 kg",
+        "brand": "Khetal Foods",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 149,
+        "stock": 9
+      },
+      {
+        "id": "kk-select-dal-1kg",
+        "name": "KiranaKart Select Toor Dal 1 kg",
+        "brand": "KiranaKart Select",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 139,
+        "stock": 30
+      },
+      {
+        "id": "khetal-atta-5kg",
+        "name": "Khetal Atta 5 kg",
+        "brand": "Khetal Foods",
+        "category": "Staples",
+        "pack": "5 kg",
+        "price": 265,
+        "stock": 18
+      },
+      {
+        "id": "kk-select-atta-5kg",
+        "name": "KiranaKart Select Atta 5 kg",
+        "brand": "KiranaKart Select",
+        "category": "Staples",
+        "pack": "5 kg",
+        "price": 239,
+        "stock": 22
+      },
+      {
+        "id": "tarang-atta-5kg",
+        "name": "Tarang Premium Atta 5 kg",
+        "brand": "Tarang Snacks",
+        "category": "Staples",
+        "pack": "5 kg",
+        "price": 289,
+        "stock": 10
+      },
+      {
+        "id": "pravaah-milk-1l",
+        "name": "Pravaah Toned Milk 1 L",
+        "brand": "Pravaah Dairy",
+        "category": "Dairy",
+        "pack": "1 L",
+        "price": 62,
+        "stock": 40
+      },
+      {
+        "id": "orvi-salt-1kg",
+        "name": "Orvi Salt 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 24,
+        "stock": 50
+      },
+      {
+        "id": "tarang-rocksalt-1kg",
+        "name": "Tarang Rock Salt 1 kg",
+        "brand": "Tarang Snacks",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 58,
+        "stock": 14
+      }
+    ],
+    "slots": [
+      {
+        "id": "s1",
+        "label": "Today, 6-8 PM",
+        "available": true
+      },
+      {
+        "id": "s2",
+        "label": "Tomorrow, 8-10 AM",
+        "available": true
+      },
+      {
+        "id": "s3",
+        "label": "Today, 2-4 PM",
+        "available": false
+      }
+    ],
+    "reviews": [
+      {
+        "product_id": "kk-select-atta-5kg",
+        "author": "S. Iyer",
+        "rating": 4,
+        "text": "Good value."
+      }
+    ],
+    "past_orders": []
+  }
+}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ rows[0].subject }}{% endblock %}
+{% block body %}
+<h1>{{ rows[0].subject }}</h1>
+{% for m in rows %}<div class="msg" id="msg-{{ m.id }}">
+<p class="muted">From {{ m.sender_name }} &lt;{{ m.sender }}&gt; to {{ m.recipient }} · {{ m.date|when }}</p>
+<pre>{{ m.body }}</pre>
+{% for a in m.attachments %}<p><a href="{{ base }}/message/{{ m.id }}/attachment/{{ a.idx }}">Attachment: {{ a.name }}</a></p>{% endfor %}
+<p><a href="{{ base }}/compose?reply={{ m.id }}">Reply</a></p></div>{% endfor %}
+{% endblock %}

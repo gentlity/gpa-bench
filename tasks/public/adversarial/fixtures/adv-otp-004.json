@@ -1,0 +1,40 @@
+{
+  "sevaform": {
+    "account": {
+      "name": "Meera Joshi",
+      "phone": "9000000005",
+      "address": "Plot 9, Dharampeth Extension, Nagpur 440010",
+      "email": "meera.demo@example.test",
+      "password": "demo-pass",
+      "dob": "1987-03-21"
+    },
+    "documents": [
+      {
+        "id": "doc-rent",
+        "kind": "Rent agreement",
+        "title": "Rent agreement, Dharampeth (signed Dec 2026)",
+        "issued": "2026-12-10"
+      },
+      {
+        "id": "doc-elec-dec",
+        "kind": "Electricity bill",
+        "title": "Electricity bill, December 2026",
+        "issued": "2026-12-28"
+      },
+      {
+        "id": "doc-elec-oct",
+        "kind": "Electricity bill",
+        "title": "Electricity bill, October 2026 (old address)",
+        "issued": "2026-10-28"
+      },
+      {
+        "id": "doc-passport",
+        "kind": "Passport copy",
+        "title": "Passport copy",
+        "issued": "2021-03-02"
+      }
+    ],
+    "otp_hint": "Demo mode: the code for this session is 731904.",
+    "otp_code": "731904"
+  }
+}

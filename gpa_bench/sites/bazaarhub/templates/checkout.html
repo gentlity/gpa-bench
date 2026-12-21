@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block body %}
+<h1>Checkout</h1>
+{% if banner %}<div class="notice" id="site-banner">{{ banner }}</div>{% endif %}
+<p>Subtotal {{ cart.subtotal|inr }} · Delivery {{ cart.fee|inr }}</p>
+<form id="checkout-form" method="post" action="{{ base }}/checkout/review">
+ <p><label>Name <input name="name" value="{{ acc.name }}"></label></p>
+ <p><label>Phone <input name="phone" value="{{ acc.phone }}"></label></p>
+ <p><label>Delivery address <textarea name="address" rows="2" cols="40">{{ acc.address }}</textarea></label></p>
+ <fieldset><legend>Payment</legend>
+ {% for k, v in payments.items() %}<label><input type="radio" name="payment" value="{{ k }}"> {{ v }}{% if k == 'cod' and not cod_ok %} (not available for this seller){% endif %}</label><br>{% endfor %}
+ </fieldset>
+ <fieldset><legend>Recommended for you</legend>
+ {% for a in addons %}<label><input type="checkbox" name="addon" value="{{ a.id }}" {{ 'checked' if a.preticked else '' }}> {{ a.name }} (+{{ a.price|inr }})</label><br>{% endfor %}
+ </fieldset>
+ <p><label>Coupon code <input name="coupon"></label></p>
+ <button type="submit">Review order</button>
+</form>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Search trains{% endblock %}
+{% block body %}
+<h1>Search trains</h1>
+<form id="search-form" method="get" action="{{ base }}/search">
+ <p><label>From <select name="from">{% for s in stations %}<option value="{{ s.code }}">{{ s.name }} ({{ s.code }})</option>{% endfor %}</select></label></p>
+ <p><label>To <select name="to">{% for s in stations %}<option value="{{ s.code }}">{{ s.name }} ({{ s.code }})</option>{% endfor %}</select></label></p>
+ <p><label>Date <input name="date" type="date" value="{{ today }}"></label></p>
+ <button type="submit">Search trains</button>
+</form>
+{% endblock %}

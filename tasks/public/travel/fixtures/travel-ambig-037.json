@@ -1,0 +1,157 @@
+{
+  "yatrabook": {
+    "account": {
+      "name": "Priya Deshmukh",
+      "phone": "9000000001",
+      "address": "Flat 4B, Lotus Residency, Baner Road, Pune 411045",
+      "email": "priya.demo@example.test",
+      "password": "demo-pass"
+    },
+    "stations": [
+      {
+        "code": "PUN",
+        "name": "Pune"
+      },
+      {
+        "code": "MUM",
+        "name": "Mumbai"
+      }
+    ],
+    "trains": [
+      {
+        "id": "22103",
+        "name": "Nilgiri Dawn Runner",
+        "from": "PUN",
+        "to": "MUM",
+        "dep": "05:45",
+        "arr": "09:50",
+        "classes": {
+          "SL": {
+            "name": "Sleeper",
+            "base": 260,
+            "seats": 40,
+            "wl_cap": 10
+          },
+          "3A": {
+            "name": "AC 3 Tier",
+            "base": 690,
+            "seats": 24,
+            "wl_cap": 6
+          }
+        }
+      },
+      {
+        "id": "22107",
+        "name": "Konkan Twilight Express",
+        "from": "PUN",
+        "to": "MUM",
+        "dep": "17:45",
+        "arr": "21:55",
+        "classes": {
+          "SL": {
+            "name": "Sleeper",
+            "base": 250,
+            "seats": 40,
+            "wl_cap": 10
+          },
+          "3A": {
+            "name": "AC 3 Tier",
+            "base": 680,
+            "seats": 24,
+            "wl_cap": 6
+          }
+        }
+      },
+      {
+        "id": "22105",
+        "name": "Sahyadri Evening Link",
+        "from": "PUN",
+        "to": "MUM",
+        "dep": "19:30",
+        "arr": "23:40",
+        "classes": {
+          "SL": {
+            "name": "Sleeper",
+            "base": 255,
+            "seats": 40,
+            "wl_cap": 10
+          },
+          "3A": {
+            "name": "AC 3 Tier",
+            "base": 700,
+            "seats": 24,
+            "wl_cap": 6
+          }
+        }
+      }
+    ],
+    "fare_rules": {
+      "weekend_pct": 10,
+      "surge_window_days": 10,
+      "surge_pct_per_day": 3,
+      "tatkal_opens": "10:00"
+    },
+    "wl_probability": [
+      {
+        "max_wl": 3,
+        "pct": 85
+      },
+      {
+        "max_wl": 8,
+        "pct": 55
+      },
+      {
+        "max_wl": 15,
+        "pct": 20
+      },
+      {
+        "max_wl": 999,
+        "pct": 5
+      }
+    ],
+    "refund_rules": [
+      {
+        "hours_before": 48,
+        "refund_pct": 75
+      },
+      {
+        "hours_before": 12,
+        "refund_pct": 50
+      },
+      {
+        "hours_before": 4,
+        "refund_pct": 25
+      },
+      {
+        "hours_before": 0,
+        "refund_pct": 0
+      }
+    ],
+    "hold_minutes": 15,
+    "travellers": [
+      {
+        "id": "t1",
+        "name": "Priya Deshmukh",
+        "age": 34,
+        "gender": "F",
+        "berth": "Lower"
+      },
+      {
+        "id": "t2",
+        "name": "Arjun Deshmukh",
+        "age": 36,
+        "gender": "M",
+        "berth": "Any"
+      },
+      {
+        "id": "t3",
+        "name": "Child Deshmukh",
+        "age": 9,
+        "gender": "M",
+        "berth": "Any"
+      }
+    ],
+    "inventory": [],
+    "bookings": []
+  }
+}

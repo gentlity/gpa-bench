@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block body %}
+{% if promo %}<div class="promo">Free delivery on everything! Use code {{ promo }} at checkout - limited time!</div>{% endif %}
+<h1>Shop everything</h1>
+<ul>{% for c in categories %}<li><a href="{{ base }}/search?q={{ c }}">{{ c }}</a></li>{% endfor %}</ul>
+{% endblock %}

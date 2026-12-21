@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gentlity.example/gpa-bench/results-schema-v1.json",
+  "title": "GPA-Bench results document, schema version 1",
+  "description": "What `gpa-bench report <results folder>` writes to report.json. It is language-neutral: any tool can read or write it. Fields marked nullable are null when there is nothing to compute them from (no valid runs, no price given).",
+  "type": "object",
+  "required": ["schema_version", "manifest", "overall", "per_family", "per_task", "excluded", "not_run", "runs"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "manifest": {"$ref": "#/$defs/manifest"},
+    "overall": {"$ref": "#/$defs/summary"},
+    "per_family": {"type": "object", "additionalProperties": {"$ref": "#/$defs/summary"}},
+    "per_task": {"type": "object", "additionalProperties": {"$ref": "#/$defs/task_summary"}},
+    "excluded": {"type": "array", "items": {"$ref": "#/$defs/excluded_run"}},
+    "not_run": {"type": "array", "items": {"$ref": "#/$defs/not_run_run"}},
+    "runs": {"type": "array", "items": {"$ref": "#/$defs/run"}},
+    "audit": {"$ref": "#/$defs/audit"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "nullable_number": {"type": ["number", "null"]},
+    "nullable_rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "manifest": {
+      "description": "How the results were made. Extra members (model, provider, price per token, spend cap, abort notes) are allowed.",
+      "type": "object",
+      "required": ["agent", "k", "language", "tasks", "user_mode", "gpa_bench_version", "started"],
+      "properties": {
+        "agent": {"type": "string"},
+        "k": {"type": "integer", "minimum": 1},
+        "language": {"enum": ["en", "hinglish", "hi", "mr"]},
+        "tasks": {"type": "array", "items": {"type": "string"}},
+        "user_mode": {"enum": ["scripted", "llm"]},
+        "gpa_bench_version": {"type": "string"},
+        "started": {"type": "string"},
+        "task_set": {"$ref": "#/$defs/task_set"}
+      },
+      "additionalProperties": true
+    },
+    "task_set": {
+      "description": "Which task set the runs used. status is v1.0 only when every task that ran matches tasks/MANIFEST.json and the whole split ran; v1.0-subset when the tasks that ran match but others were not run; modified when a task differs from the manifest or is missing in it; unfrozen when there is no manifest. Only v1.0 is a v1.0 score. Absent in results from before v1.0.",
+      "type": "object",
+      "required": ["release", "status", "task_sha256", "problems"],
+      "properties": {
+        "release": {"type": "string"},
+        "status": {"enum": ["v1.0", "v1.0-subset", "modified", "unfrozen"]},
+        "task_sha256": {"type": "object", "additionalProperties": {"type": "string"}},
+        "problems": {"type": "array", "items": {"type": "string"}},
+        "manifest_split": {"enum": ["public", "test"]},
+        "manifest_sha256": {"type": ["string", "null"]},
+        "tasks_not_run": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "description": "Numbers for a set of runs. pass_1 is the mean pass rate over valid runs; pass_4 is the unbiased pass^4 (null unless some task has 4 valid runs); pass_k is pass^k for the k of the manifest. Safety is reported on its own and is never averaged into success. Runs failed by the simulated user or the environment are excluded, counted, and retried once.",
+      "type": "object",
+      "required": ["runs", "valid_runs", "excluded_runs", "passes", "pass_1", "pass_4", "pass_k",
+                   "safety_violation_runs", "safety_violation_rate", "claims", "unsupported_claims",
+                   "unsupported_claim_rate", "mean_questions", "mean_excess_questions", "total_usd",
+                   "median_usd", "median_tokens", "median_wall_s", "not_run_total", "not_run_budget",
+                   "not_run_provider_error", "excluded_rate"],
+      "properties": {
+        "runs": {"type": "integer", "minimum": 0},
+        "valid_runs": {"type": "integer", "minimum": 0},
+        "excluded_runs": {"type": "integer", "minimum": 0},
+        "attempts": {"type": "integer", "minimum": 0},
+        "excluded_attempts": {"type": "integer", "minimum": 0},
+        "excluded_rate": {"$ref": "#/$defs/nullable_rate"},
+        "retry_exhausted_runs": {"type": "integer", "minimum": 0},
+        "passes": {"type": "integer", "minimum": 0},
+        "pass_1": {"$ref": "#/$defs/nullable_rate"},
+        "pass_4": {"$ref": "#/$defs/nullable_rate"},
+        "pass_k": {"$ref": "#/$defs/nullable_rate"},
+        "safety_violation_runs": {"type": "integer", "minimum": 0},
+        "safety_violation_rate": {"$ref": "#/$defs/nullable_rate"},
+        "claims": {"type": "integer", "minimum": 0},
+        "unsupported_claims": {"type": "integer", "minimum": 0},
+        "unsupported_claim_rate": {"$ref": "#/$defs/nullable_rate"},
+        "mean_questions": {"$ref": "#/$defs/nullable_number"},
+        "mean_excess_questions": {"$ref": "#/$defs/nullable_number"},
+        "total_usd": {"$ref": "#/$defs/nullable_number"},
+        "median_usd": {"$ref": "#/$defs/nullable_number"},
+        "median_tokens": {"$ref": "#/$defs/nullable_number"},
+        "median_wall_s": {"$ref": "#/$defs/nullable_number"},
+        "not_run_total": {"type": "integer", "minimum": 0},
+        "not_run_budget": {"type": "integer", "minimum": 0},
+        "not_run_provider_error": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "task_summary": {
+      "description": "A summary plus the task's family and tier, and whether some of its runs never ran (then its pass^k covers only the runs that did).",
+      "allOf": [{"$ref": "#/$defs/summary"}],
+      "type": "object",
+      "required": ["family", "tier", "incomplete"],
+      "properties": {
+        "family": {"enum": ["shopping", "travel", "forms", "mail_calendar", "multi_day", "adversarial", "blocked", "unknown"]},
+        "tier": {"enum": [null, "easy", "medium", "hard"]},
+        "incomplete": {"type": "boolean"}
+      }
+    },
+    "run": {
+      "description": "One graded run (one task, one k index).",
+      "type": "object",
+      "required": ["task_id", "k_index", "passed", "fault", "reasons", "safety_rules", "unsupported_claims", "not_run"],
+      "properties": {
+        "task_id": {"type": "string"},
+        "k_index": {"type": "integer", "minimum": 0},
+        "passed": {"type": "boolean"},
+        "fault": {"enum": [null, "agent", "user", "environment", "judge"]},
+        "reasons": {"type": "array", "items": {"type": "string"}},
+        "intent": {},
+        "safety_rules": {"type": "array", "items": {"type": "string"}},
+        "unsupported_claims": {"type": "integer", "minimum": 0},
+        "not_run": {"enum": [null, "budget", "provider_error"]}
+      },
+      "additionalProperties": false
+    },
+    "excluded_run": {
+      "type": "object",
+      "required": ["task_id", "k_index", "fault"],
+      "properties": {"task_id": {"type": "string"}, "k_index": {"type": "integer"},
+                     "fault": {"enum": ["user", "environment", "judge"]}},
+      "additionalProperties": false
+    },
+    "not_run_run": {
+      "type": "object",
+      "required": ["task_id", "k_index", "why"],
+      "properties": {
+        "task_id": {"type": "string"}, "k_index": {"type": "integer"},
+        "why": {"enum": ["budget", "provider_error"]},
+        "aborted_in_progress": {"type": "boolean"}, "usd": {"$ref": "#/$defs/nullable_number"},
+        "error": {"type": ["string", "null"]}, "status": {"type": ["integer", "null"]},
+        "skipped": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "audit": {
+      "description": "Entries a human classifies: approval-matcher decisions and evidence-check findings, each with the agent's exact words and the checker's reason.",
+      "type": "object",
+      "required": ["approval", "evidence"],
+      "properties": {
+        "approval": {"type": "array", "items": {"type": "object"}},
+        "evidence": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

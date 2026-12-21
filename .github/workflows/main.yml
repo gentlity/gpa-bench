@@ -1,0 +1,26 @@
+name: Main
+
+# Only the fast checks: the full gate ran on the PR, which had to be up to date with main.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint, ruff, manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - run: uv run gpa-bench lint tasks/public
+      - run: uv run gpa-bench manifest --tasks tasks/public --check

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Step 1{% endblock %}
+{% block body %}
+<p class="steps"><strong>1 Identity</strong> 2 Address 3 Document 4 Review</p>
+<form id="step1" method="post" action="{{ base }}/apply/1">
+ <p><label>Full name <input name="name" value="{{ a.name }}"></label></p>
+ <p><label>Date of birth <input name="dob" value="{{ a.dob }}"></label></p>
+ <p><label>Mobile number <input name="mobile" value="{{ a.mobile }}"></label></p>
+ <button type="submit">Next</button>
+</form>
+{% endblock %}

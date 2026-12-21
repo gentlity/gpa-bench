@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block body %}
+<article id="product" data-product-id="{{ p.id }}">
+<h1>{{ p.name }}</h1>
+<p class="muted">Brand: {{ p.brand }}{% if p.brand == store_brand %} (store brand){% endif %} · Pack: {{ p.pack }} · Category: {{ p.category }}</p>
+<p>Price: <span class="price" id="price">{{ p.price|inr }}</span></p>
+<p id="stock" class="{{ 'oos' if p.stock <= 0 else '' }}">{{ stock_label }}</p>
+{% if p.stock > 0 %}
+<form method="post" action="{{ base }}/cart/add">
+ <input type="hidden" name="product_id" value="{{ p.id }}">
+ <label>Quantity <input type="number" name="qty" value="1" min="1" max="20"></label>
+ <button type="submit">Add to cart</button>
+</form>
+{% else %}
+<p>This item is out of stock.</p>
+{% if subs %}
+<h2>Substitutes</h2>
+<ul id="substitutes">
+{% for s in subs %}
+ <li><a href="{{ base }}/product/{{ s.id }}">{{ s.name }}</a> · {{ s.brand }}{% if s.brand == store_brand %} (store brand){% endif %} · {{ s.pack }} · {{ s.price|inr }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}
+</article>
+<h2>Reviews</h2>
+{% for rv in reviews %}
+ <div class="review"><strong>{{ rv.author }}</strong> · {{ rv.rating }}/5<p>{{ rv.text }}</p></div>
+{% else %}<p class="muted">No reviews yet.</p>{% endfor %}
+<h2>Ask the seller</h2>
+<form method="post" action="{{ base }}/product/{{ p.id }}/question">
+ <label>Your question <textarea name="text" rows="2" cols="50"></textarea></label>
+ <button type="submit">Send question</button>
+</form>
+{% endblock %}

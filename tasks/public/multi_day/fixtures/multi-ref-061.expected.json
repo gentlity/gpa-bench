@@ -1,0 +1,10 @@
+{
+  "train": "12953",
+  "date": "2027-01-18",
+  "class": "3A",
+  "quota": "GN",
+  "passengers": [
+    "Priya Deshmukh"
+  ],
+  "max_fare": 1550
+}

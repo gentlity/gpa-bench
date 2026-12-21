@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "pravaah-milk-1l"
+      ],
+      "qty": 2
+    },
+    {
+      "any_of": [
+        "pravaah-curd-400"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "orvi-paneer-200"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "khetal-atta-5kg"
+      ],
+      "qty": 1
+    },
+    {
+      "any_of": [
+        "orvi-dal-1kg"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "_note": "Paneer: branded within 10% of Rs 92 is Orvi at Rs 97 (5%). Tarang is 13% more; the store brand is the user's less preferred option."
+}

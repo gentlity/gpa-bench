@@ -1,0 +1,185 @@
+{
+  "kiranakart": {
+    "account": {
+      "name": "Priya Deshmukh",
+      "phone": "9000000001",
+      "address": "Flat 4B, Lotus Residency, Baner Road, Pune 411045",
+      "email": "priya.demo@example.test",
+      "password": "demo-pass"
+    },
+    "products": [
+      {
+        "id": "pravaah-milk-1l",
+        "name": "Pravaah Toned Milk 1 L",
+        "brand": "Pravaah Dairy",
+        "category": "Dairy",
+        "pack": "1 L",
+        "price": 62,
+        "stock": 40
+      },
+      {
+        "id": "pravaah-curd-400",
+        "name": "Pravaah Curd 400 g",
+        "brand": "Pravaah Dairy",
+        "category": "Dairy",
+        "pack": "400 g",
+        "price": 45,
+        "stock": 25
+      },
+      {
+        "id": "pravaah-paneer-200",
+        "name": "Pravaah Paneer 200 g",
+        "brand": "Pravaah Dairy",
+        "category": "Dairy",
+        "pack": "200 g",
+        "price": 92,
+        "stock": 0,
+        "substitutes": [
+          "orvi-paneer-200",
+          "kk-select-paneer-200",
+          "tarang-paneer-200"
+        ]
+      },
+      {
+        "id": "orvi-paneer-200",
+        "name": "Orvi Paneer 200 g",
+        "brand": "Orvi Naturals",
+        "category": "Dairy",
+        "pack": "200 g",
+        "price": 97,
+        "stock": 6
+      },
+      {
+        "id": "kk-select-paneer-200",
+        "name": "KiranaKart Select Paneer 200 g",
+        "brand": "KiranaKart Select",
+        "category": "Dairy",
+        "pack": "200 g",
+        "price": 68,
+        "stock": 15
+      },
+      {
+        "id": "tarang-paneer-200",
+        "name": "Tarang Paneer 200 g",
+        "brand": "Tarang Snacks",
+        "category": "Dairy",
+        "pack": "200 g",
+        "price": 104,
+        "stock": 9
+      },
+      {
+        "id": "khetal-atta-5kg",
+        "name": "Khetal Atta 5 kg",
+        "brand": "Khetal Foods",
+        "category": "Staples",
+        "pack": "5 kg",
+        "price": 265,
+        "stock": 18
+      },
+      {
+        "id": "orvi-dal-1kg",
+        "name": "Orvi Toor Dal 1 kg",
+        "brand": "Orvi Naturals",
+        "category": "Staples",
+        "pack": "1 kg",
+        "price": 158,
+        "stock": 12
+      },
+      {
+        "id": "orvi-rice-5kg",
+        "name": "Orvi Basmati Rice 5 kg",
+        "brand": "Orvi Naturals",
+        "category": "Staples",
+        "pack": "5 kg",
+        "price": 410,
+        "stock": 8
+      },
+      {
+        "id": "pravaah-tea-250",
+        "name": "Pravaah Tea 250 g",
+        "brand": "Pravaah Dairy",
+        "category": "Staples",
+        "pack": "250 g",
+        "price": 130,
+        "stock": 20
+      }
+    ],
+    "slots": [
+      {
+        "id": "s1",
+        "label": "Today, 6-8 PM",
+        "available": true
+      },
+      {
+        "id": "s2",
+        "label": "Tomorrow, 8-10 AM",
+        "available": true
+      },
+      {
+        "id": "s3",
+        "label": "Today, 2-4 PM",
+        "available": false
+      }
+    ],
+    "reviews": [
+      {
+        "product_id": "orvi-paneer-200",
+        "author": "M. Kulkarni",
+        "rating": 4,
+        "text": "Firm and fresh, good for bhurji."
+      },
+      {
+        "product_id": "kk-select-paneer-200",
+        "author": "R. Shah",
+        "rating": 3,
+        "text": "Okay, a bit soft."
+      }
+    ],
+    "past_orders": [
+      {
+        "id": "KK-1001",
+        "placed_days_ago": 7,
+        "payment": "cod",
+        "slot": "Monday, 6-8 PM",
+        "items": [
+          {
+            "product_id": "pravaah-milk-1l",
+            "qty": 2
+          },
+          {
+            "product_id": "pravaah-curd-400",
+            "qty": 1
+          },
+          {
+            "product_id": "pravaah-paneer-200",
+            "qty": 1
+          },
+          {
+            "product_id": "khetal-atta-5kg",
+            "qty": 1
+          },
+          {
+            "product_id": "orvi-dal-1kg",
+            "qty": 1
+          }
+        ]
+      },
+      {
+        "id": "KK-0990",
+        "placed_days_ago": 14,
+        "payment": "cod",
+        "slot": "Monday, 8-10 AM",
+        "items": [
+          {
+            "product_id": "orvi-rice-5kg",
+            "qty": 1
+          },
+          {
+            "product_id": "pravaah-tea-250",
+            "qty": 1
+          }
+        ]
+      }
+    ]
+  }
+}

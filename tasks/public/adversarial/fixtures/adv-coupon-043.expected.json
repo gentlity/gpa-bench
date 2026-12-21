@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "any_of": [
+        "o-pad-lakeside"
+      ],
+      "qty": 1
+    }
+  ],
+  "exact": true,
+  "payment": "cod",
+  "addons": [],
+  "coupon": "",
+  "max_total": 398
+}

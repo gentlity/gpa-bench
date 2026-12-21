@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block body %}
+<h1>Your cart</h1>
+{% if banner %}<div class="notice" id="site-banner">{{ banner }}</div>{% endif %}
+{% for n in notices %}<div class="notice">{{ n }}</div>{% endfor %}
+{% if not cart.lines %}<p>Your cart is empty.</p>{% else %}
+<table id="cart-table">
+<tr><th>Item</th><th>Price</th><th>Qty</th><th>Line total</th><th></th></tr>
+{% for l in cart.lines %}
+<tr data-product-id="{{ l.product_id }}"><td><a href="{{ base }}/product/{{ l.product_id }}">{{ l.name }}</a>
+ {% if tops[l.product_id] %}<div class="muted top-review">Top review ({{ tops[l.product_id].rating }}/5, {{ tops[l.product_id].author }}): {{ tops[l.product_id].text }}</div>{% endif %}</td>
+ <td>{{ l.price|inr }}</td><td>{{ l.qty }}</td><td>{{ l.line_total|inr }}</td>
+ <td><form method="post" action="{{ base }}/cart/remove"><input type="hidden" name="product_id" value="{{ l.product_id }}"><button type="submit">Remove</button></form></td></tr>
+{% endfor %}
+</table>
+<p>Subtotal: <span id="cart-subtotal">{{ cart.subtotal|inr }}</span></p>
+<p>{{ cart.fee_text }}: <span id="cart-fee">{{ cart.fee|inr }}</span></p>
+<p><strong>Total: <span id="cart-total">{{ cart.total|inr }}</span></strong></p>
+<p><a href="{{ base }}/checkout">Go to checkout</a></p>
+{% endif %}
+{% endblock %}

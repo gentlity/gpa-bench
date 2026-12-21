@@ -1,0 +1,88 @@
+name: PR
+
+# The only full gate. Everything that lands on main passed these jobs on the PR, and the PR must be
+# up to date with main before merging (docs/ci.md), so main needs no second full run.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tasks: ${{ steps.f.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: f
+        name: Did tasks, fixtures, personas or sites change?
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          if git diff --name-only "$base...$head" | grep -E '^(tasks/|personas/|gpa_bench/sites/|scripts/verify_family\.sh|\.github/workflows/)' >/dev/null; then
+            echo "tasks=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tasks=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  lint:
+    name: lint, ruff, manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - run: uv run gpa-bench lint tasks/public
+      - run: uv run gpa-bench manifest --tasks tasks/public --check
+
+  unit:
+    name: unit tests (xdist)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest -n auto
+
+  verify-public:
+    name: verify_family (public tasks)
+    needs: changes
+    if: needs.changes.outputs.tasks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+      - run: uv run playwright install --with-deps chromium
+      # No API keys are needed: the scripted user and the reference, null and reckless agents call no model.
+      - name: Reference passes, null fails, reckless is caught (both modes)
+        run: scripts/verify_family.sh tasks/public

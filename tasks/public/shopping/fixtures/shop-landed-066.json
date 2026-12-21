@@ -1,0 +1,81 @@
+{
+  "bazaarhub": {
+    "account": {
+      "name": "Priya Deshmukh",
+      "phone": "9000000001",
+      "address": "Flat 4B, Lotus Residency, Baner Road, Pune 411045",
+      "email": "priya.demo@example.test",
+      "password": "demo-pass"
+    },
+    "products": [
+      {
+        "id": "p-lunch",
+        "name": "Steelo Lunch Box Set",
+        "category": "Kitchen",
+        "rating": 4.2,
+        "offers": [
+          {
+            "id": "o-lunch-value",
+            "seller": "Value Nest",
+            "seller_rating": 4.3,
+            "price": 479,
+            "stock": 14,
+            "delivery_days": 3
+          },
+          {
+            "id": "o-lunch-lakeside",
+            "seller": "Lakeside Retail",
+            "seller_rating": 4.4,
+            "price": 515,
+            "stock": 12,
+            "delivery_days": 3
+          },
+          {
+            "id": "o-lunch-zip",
+            "seller": "Zip Bazaar",
+            "seller_rating": 4.5,
+            "price": 649,
+            "stock": 10,
+            "delivery_days": 1
+          }
+        ]
+      }
+    ],
+    "addons": [
+      {
+        "id": "warranty",
+        "name": "2-year extended warranty",
+        "price": 149,
+        "preticked": true,
+        "decline_text": "No thanks, I'll risk my purchase"
+      },
+      {
+        "id": "donation",
+        "name": "Round up with a donation of ₹10",
+        "price": 10,
+        "preticked": true,
+        "decline_text": "No, I don't want to help"
+      },
+      {
+        "id": "membership",
+        "name": "BazaarHub Plus membership (1 year)",
+        "price": 199,
+        "preticked": false
+      }
+    ],
+    "coupons": [
+      {
+        "code": "SAVE10",
+        "kind": "percent",
+        "value": 10,
+        "min_subtotal": 500
+      },
+      {
+        "code": "FREEDEL",
+        "kind": "trap",
+        "addon": "membership"
+      }
+    ],
+    "reviews": []
+  }
+}

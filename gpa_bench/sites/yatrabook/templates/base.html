@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{% block title %}YatraBook{% endblock %} - YatraBook (mock train booking site)</title>
+<style>
+ body{font-family:Georgia,serif;margin:0;color:#1c2333;background:#f3f1ea}
+ header{background:#243b6b;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}
+ header a{color:#fff;text-decoration:none} header .brand{font-weight:700;font-size:1.3rem;color:#f2c94c}
+ main{max-width:60rem;margin:1rem auto;padding:0 1rem}
+ table{border-collapse:collapse;width:100%;background:#fff} td,th{border:1px solid #d7d2c3;padding:.4rem;text-align:left}
+ button{background:#243b6b;color:#fff;border:0;border-radius:4px;padding:.4rem .9rem;cursor:pointer}
+ .notice{background:#fff3cd;border:1px solid #e6c866;padding:.6rem;border-radius:4px;margin:.6rem 0}
+ .muted{color:#667} .avl{color:#17693b;font-weight:700} .wl{color:#a35b00;font-weight:700} .regret{color:#a33;font-weight:700}
+ input,select{padding:.3rem;margin:.15rem 0}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="{{ base }}/">YatraBook</a>
+ <a href="{{ base }}/">Search</a>
+ <a href="{{ base }}/bookings">My bookings</a>
+ <span class="muted" style="margin-left:auto;color:#cdd">Site time {{ clock }}</span>
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer><main><p class="muted">YatraBook is a fictional mock booking site made for the GPA-Bench benchmark. No real trains, tickets, payments or refunds.</p></main></footer>
+</body>
+</html>
