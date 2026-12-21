@@ -102,6 +102,10 @@ pass^k, cost and latency are local and not part of the SDK's evidence wire. Tran
 plus the deployment id and the registered agent identity, given as flags (`--deployment-id`, `--agent-key`,
 `--agent-name`, `--agent-version`, `--environment`), in a local git-ignored `.gpa-bench-upload.json`
 (`--upload-config`; never the credential), or as `GENTLITY_*` variables, in that order.
+The upload flushes the sink after every run and stops at once if anything overflows, pauses or stays
+queued. Run, event and evaluation ids are derived from a digest of the results folder, so sending the same
+folder again is reported as duplicate; a folder with other content gets other ids. The SDK's wire has no
+field for a task id, so none is sent.
 
 ## SDK reuse
 

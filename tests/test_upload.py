@@ -180,3 +180,53 @@ def test_the_dry_run_shows_the_registered_identity_from_flags(tmp_path, capsys):
     out = capsys.readouterr().out
     assert f"deployment: {dep}\n" in out and "placeholder" not in out
     assert "gpa-baseline-haiku / GPA-Bench baseline \u2013 X / 1.0.0-rc4 / bench" in out
+
+
+def _bodies(root, capsys) -> list[dict]:
+    assert U.upload(root, dry_run=True) == 0
+    return [json.loads(x) for x in capsys.readouterr().out.splitlines() if x.startswith("{")]
+
+
+def test_the_same_folder_gives_identical_ids_and_bodies_twice(tmp_path, capsys):
+    root = folder(tmp_path)
+    first, second = _bodies(root, capsys), _bodies(root, capsys)
+    assert first == second and first
+    ids = [b["event_id"] for b in first]
+    assert len(set(ids)) == len(ids)  # unique inside one upload
+    evals = [b["payload"]["evaluation_id"] for b in first if "evaluation_id" in b["payload"]]
+    assert len(set(evals)) == len(evals) > 0
+    runs = {b["producer_run_id"] for b in first}
+    assert len(runs) == 3  # one per run, and not random
+
+
+def test_a_folder_with_other_content_gets_other_ids(tmp_path, capsys):
+    a = _bodies(folder(tmp_path / "a" if (tmp_path / "a").mkdir() is None else tmp_path), capsys)
+    other = folder(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)
+    run_json = next(other.rglob("run.json"))
+    rec = json.loads(run_json.read_text())
+    rec["wall_s"] = 2.5
+    run_json.write_text(json.dumps(rec))
+    b = _bodies(other, capsys)
+    assert {x["event_id"] for x in a}.isdisjoint({x["event_id"] for x in b})
+    assert {x["producer_run_id"] for x in a}.isdisjoint({x["producer_run_id"] for x in b})
+
+
+def test_the_ids_never_contain_the_task_id(tmp_path, capsys):
+    text = json.dumps(_bodies(folder(tmp_path), capsys))
+    assert _task_id() not in text
+
+
+class _Status:
+    def __init__(self, counts=None, pause=None, depth=0):
+        from agent_reliability.adapters.http_event_sink import DeliveryDisposition as D
+
+        self.counts_by_disposition = {D(k): v for k, v in (counts or {}).items()}
+        self.pause_reason, self.queue_depth = pause, depth
+
+
+def test_an_overflow_a_pause_or_a_backlog_stops_the_upload():
+    assert U._drained(_Status({"committed": 8}), False) is None
+    assert "overflowed" in U._drained(_Status({"committed": 8, "overflowed": 2}), False)
+    assert "paused" in U._drained(_Status(pause="auth"), False)
+    assert "still queued" in U._drained(_Status(depth=3), False)
+    assert U._drained(_Status(depth=3), True) is None  # a dry run never has a backlog to wait for

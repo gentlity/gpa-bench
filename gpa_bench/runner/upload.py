@@ -21,15 +21,17 @@ are not uploaded; the platform computes reliability from the verdicts it receive
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
-from datetime import UTC, datetime
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gpa_bench import __version__
 from gpa_bench.results_schema import validate
@@ -139,7 +141,88 @@ def load_graded(results: Path) -> list[dict[str, Any]]:
     return out
 
 
-def build_events(session: Any, run: dict[str, Any], manifest: dict[str, Any]) -> None:
+# --- deterministic ids -----------------------------------------------------------------------
+# A re-upload of the same results folder must be reported by the portal as duplicate, not as new
+# runs. The SDK lets us choose the run id (``run_id_generator``) and the clock; it does *not*
+# expose ``event_id`` and ``evaluation_id`` (the sink draws them from ``uuid4``), so for those we
+# swap the sink module's ``uuid4`` for a derived id while the upload runs. Every id is a UUIDv5
+# of (folder digest, task, language, k_index, attempt, position): the digest covers the manifest and
+# every run.json / grade.json, so another folder (or an edited one) gives other ids. The task id
+# only goes into the hash; it is never sent.
+ID_NAMESPACE = uuid5(NAMESPACE_URL, "https://github.com/gentlity/gpa-bench/upload-ids/v1")
+
+
+def folder_digest(results: Path) -> str:
+    """SHA-256 over the manifest and every graded run's run.json and grade.json (paths and bytes)."""
+    h = hashlib.sha256()
+    files = [results / "manifest.json"]
+    for p in sorted(results.rglob("run.json")):
+        if ".attempt-" not in p.parent.name:
+            files += [p, p.parent / "grade.json"]
+    for f in files:
+        if f.exists():
+            h.update(f.relative_to(results).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+class DeterministicIds:
+    """Run ids, event ids, evaluation ids and clock readings derived from the folder digest and
+    the run being sent (``use(run)``); the same folder always yields the same values."""
+
+    def __init__(self, digest: str, started: datetime) -> None:
+        self.digest, self.started = digest, started
+        self.key = ""
+        self.n = 0
+        self.ticks = 0
+
+    def use(self, run: dict[str, Any]) -> None:
+        self.key = "|".join(
+            str(run.get(k, "")) for k in ("task_id", "language", "k_index", "attempt")
+        )
+        self.n = self.ticks = 0
+
+    def _uuid(self, what: str) -> UUID:
+        self.n += 1
+        return uuid5(ID_NAMESPACE, f"{self.digest}|{self.key}|{what}|{self.n}")
+
+    def generate(self) -> str:  # the SDK's RunIdGenerator port
+        self.n = 0
+        return str(self._uuid("run"))
+
+    def uuid4(self) -> UUID:  # stands in for uuid.uuid4 inside the SDK's HTTP sink
+        return self._uuid("id")
+
+    def now(self) -> datetime:  # the SDK's Clock port: a fixed start, one microsecond per reading
+        self.ticks += 1
+        return self.started + timedelta(microseconds=self.ticks)
+
+
+@contextmanager
+def deterministic_sink_ids(ids: DeterministicIds):
+    from agent_reliability.adapters import _http_delivery as sink_module
+
+    if not hasattr(sink_module, "uuid4"):
+        raise UploadError("the SDK's HTTP sink no longer draws ids from uuid4; upload ids cannot be made repeatable")  # fmt: skip
+    original = sink_module.uuid4
+    sink_module.uuid4 = ids.uuid4
+    try:
+        yield
+    finally:
+        sink_module.uuid4 = original
+
+
+def _started(manifest: dict[str, Any]) -> datetime:
+    text = str(manifest.get("started") or "")
+    try:
+        d = datetime.strptime(text, "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError:
+        raise UploadError("the manifest has no readable `started` time, needed for repeatable ids") from None  # fmt: skip
+    return d.astimezone(UTC)
+
+
+def build_events(
+    session: Any, run: dict[str, Any], manifest: dict[str, Any], now: datetime | None = None
+) -> None:
     """Record one graded run's evaluations on an SDK run session (content-free)."""
     from agent_reliability.domain import EvaluationOutcome as O
     from agent_reliability.evaluation import (
@@ -151,7 +234,7 @@ def build_events(session: Any, run: dict[str, Any], manifest: dict[str, Any]) ->
     )
 
     judged = bool(manifest.get("judge"))
-    now = datetime.now(UTC)
+    now = now or datetime.now(UTC)
 
     def ident(check: str) -> tuple[EvaluatorIdentity, bool]:
         if judged and check in JUDGED:
@@ -272,6 +355,18 @@ def _deployment(text: str | None) -> UUID | None:
         raise UploadError("the deployment id is not a UUID") from None
 
 
+def _drained(status: Any, dry_run: bool) -> str | None:
+    """Why the upload must stop after a run, or None: anything dropped, paused or still queued."""
+    counts = {d.value: n for d, n in status.counts_by_disposition.items() if n}
+    if counts.get("overflowed"):
+        return f"{counts['overflowed']} record(s) overflowed the sink queue"
+    if status.pause_reason:
+        return f"the sink is paused: {status.pause_reason}"
+    if status.queue_depth and not dry_run:
+        return f"{status.queue_depth} record(s) still queued after the flush timeout"
+    return None
+
+
 def _upload(results: Path, portal: str, dry_run: bool, given: dict[str, str]) -> int:
     try:
         import httpx
@@ -308,16 +403,24 @@ def _upload(results: Path, portal: str, dry_run: bool, given: dict[str, str]) ->
         expected_agent=identity, indicator_allowlist=sorted(INDICATORS.values()),
         _transport=transport,
     )  # fmt: skip
-    sdk = AgentReliability(sink=sink)
+    ids = DeterministicIds(folder_digest(results), _started(manifest))
+    sdk = AgentReliability(sink=sink, run_id_generator=ids, clock=ids)
     sent = 0
+    overflow: str | None = None
     try:
-        for r in runs:
-            with sdk.run(agent_id=identity.agent_id, name=identity.name, version=identity.version,
-                         environment=identity.environment) as session:  # fmt: skip
-                build_events(session, r, manifest)
+        with deterministic_sink_ids(ids):
+            for r in runs:
+                ids.use(r)
+                with sdk.run(agent_id=identity.agent_id, name=identity.name,
+                             version=identity.version, environment=identity.environment) as session:  # fmt: skip
+                    build_events(session, r, manifest, ids.started)
                 sent += 1
+                overflow = _drained(sink.flush(timeout=60), dry_run)
+                if overflow:
+                    break
     finally:
         status = sink.close(timeout=60)
+    counts = {d.value: n for d, n in sorted(status.counts_by_disposition.items(), key=lambda x: x[0].value) if n}  # fmt: skip
     if dry_run:
         print(f"DRY RUN: nothing was sent and no credential was read.\n"
               f"portal: {url}\ndeployment: {deployment}{' (a placeholder in a dry run)' if deployment == DRY_RUN_DEPLOYMENT else ''}\n"
@@ -332,7 +435,10 @@ def _upload(results: Path, portal: str, dry_run: bool, given: dict[str, str]) ->
     acked = sum(n for d, n in status.counts_by_disposition.items() if d in ok)
     other = {d.value: n for d, n in status.counts_by_disposition.items() if d not in ok and n}
     print(
-        f"uploaded {sent} run(s) to {url}: {acked} record(s) acknowledged, queue {status.queue_depth}"
-        + (f", not acknowledged: {other}" if other else "")
+        f"uploaded {sent} of {len(runs)} run(s) to {url}: {acked} record(s) acknowledged, "
+        f"queue {status.queue_depth}, pause {status.pause_reason or 'none'}\n"
+        f"by disposition: {counts}"
+        + (f"\nnot acknowledged: {other}" if other else "")
+        + (f"\nSTOPPED: {overflow}" if overflow else "")
     )
-    return 0 if not other and not status.queue_depth else 1
+    return 0 if not other and not status.queue_depth and not overflow and sent == len(runs) else 1
