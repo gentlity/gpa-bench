@@ -142,6 +142,16 @@ def _parser() -> argparse.ArgumentParser:
                      "would be sent and send nothing")  # fmt: skip
     rep.add_argument("--portal", default="uat", help="with --upload: `uat` (default), `prod` or "
                      "the full evidence URL")  # fmt: skip
+    for flag, what in (("deployment-id", "the registered deployment's UUID"),
+                       ("agent-key", "the registered agent key"),
+                       ("agent-name", "the registered agent name (exact)"),
+                       ("agent-version", "the registered agent version (exact)"),
+                       ("environment", "the registered environment key")):  # fmt: skip
+        rep.add_argument(f"--{flag}", help=f"with --upload: {what}; falls back to --upload-config, "
+                         "then the GENTLITY_* environment variables")  # fmt: skip
+    rep.add_argument("--upload-config", type=Path, help="with --upload: a local JSON file with "
+                     "deployment_id, agent_key, agent_name, agent_version, environment (default: "
+                     ".gpa-bench-upload.json if present; never committed, never holds the token)")  # fmt: skip
     rep.add_argument(
         "--require-release",
         action="store_true",
@@ -322,7 +332,12 @@ def _report(a: argparse.Namespace) -> int:
     if a.upload or a.dry_run:
         if a.dry_run and not a.upload:
             raise ValueError("--dry-run goes with --upload")
-        return_code = upload(a.results, a.portal, a.dry_run)
+        return_code = upload(
+            a.results, a.portal, a.dry_run,
+            flags={k: getattr(a, k) for k in ("deployment_id", "agent_key", "agent_name",
+                                              "agent_version", "environment")},
+            config=a.upload_config,
+        )  # fmt: skip
         if return_code:
             return return_code
     status = (rep["manifest"].get("task_set") or {}).get("status")
