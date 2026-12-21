@@ -165,9 +165,7 @@ def main() -> int:
         type=Path,
         default=Path("../gpa-bench-results/model-compare-2026-12-20/heldout"),
     )
-    ap.add_argument(
-        "--tasks", type=Path, default=Path("../gpa-bench-test-split/tasks")
-    )
+    ap.add_argument("--tasks", type=Path, default=Path("../gpa-bench-test-split/tasks"))
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     cases = build(a.results, a.tasks)
