@@ -1,4 +1,4 @@
-"""scripts/release_check.py flags home-relative paths (~/...) in tracked files."""
+"""scripts/release_check.py flags home-relative paths (tilde, slash) in tracked files."""
 
 from __future__ import annotations
 
@@ -20,13 +20,13 @@ def test_flags_home_relative_paths_in_docs():
         "docs/b.md": f"see {HOME}.cache/x",
     }
     problems = release_check.check_personal(files)
-    assert any("docs/a.md" in p and "~/" in p for p in problems)
+    assert any("docs/a.md" in p and "home-relative" in p for p in problems)
     assert any("docs/b.md" in p for p in problems)
 
 
 def test_leaves_relative_and_other_paths_alone():
     files = {
-        "docs/a.md": "Use ../gpa-bench-results/ or $HOME/x or https://example.com/~/y or a~/b.",
+        "docs/a.md": f"Use ../gpa-bench-results/ or $HOME/x or https://example.com/{HOME}y or a{HOME}b.",
         "scripts/release_check.py": f"pattern {HOME}",
         ".github/workflows/pr.yml": f"path: {HOME}.cache/ms-playwright",
     }
