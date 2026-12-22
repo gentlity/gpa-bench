@@ -235,9 +235,9 @@ docs/judges.md, "Reckless agent"].
   came after the baselines; only the two public tasks were rerun [results-rc2.md].
 * **Provider errors.** Three held-out runs (one Haiku, two Sonnet) have no result after one retry [results-rc2.md].
 * **Cost** is the cost of the agent; the user simulator is free in scripted mode and the judge is reported separately.
-  The open-weight costs are list-price estimates (about $8 for all open-weight runs); OpenRouter actually billed **$3.76** with an
-  87.7% cache hit rate (one total from the billing page, not split by model). Per-run costs of Qwen4 and DeepSeek are therefore upper bounds
-  [results-rc3.md, "Cost"].
+  The open-weight costs are list-price estimates (about $8 for the pilot, full runs, diagnosis and rerun); the OpenRouter Activity page (read
+  2026-12-22, before the judge cross-check) shows **$3.76** billed over 48.7K requests with an 87.7% cache hit rate, one total not split by model.
+  Per-run costs of Qwen4 and DeepSeek are therefore upper bounds [results-rc3.md, "Cost"].
 
 ## 8. Next steps
 

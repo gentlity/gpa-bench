@@ -188,9 +188,11 @@ agent-independent step count; the model's own step counter is not stored).
   (69% on Haiku public). The per-run OpenRouter costs in the tables have no cache discount (they are token counts times the plain input rate; the provider's caching is not
   recorded in the run files). **The Anthropic costs in the table are already net of caching**; without it Haiku would cost about 3x and Sonnet about 3.6x per run,
   and the open models' advantage would be larger. Whether the open-weight hosts cached is not recorded per run, so the per-run costs of the open models are list-price upper bounds.
-* **Billed spend of the open-weight runs (OpenRouter billing).** The repo owner read the OpenRouter bill for all the open-weight runs of this report:
-  **$3.76 actually billed**, with an **87.7% cache hit rate**, against about $8 estimated at list prices (the $6.97 of the full run plus
-  $0.72 for the 4,000-token rerun, see "Spend"). So the hosts did cache, and the real bill was a little under half of the estimate.
+* **Billed spend of the open-weight runs (OpenRouter billing).** Source: the OpenRouter Activity page, read on 2026-12-22 at about 09:10 IST,
+  past-1-month view, one API key: **$3.76 total spend, 48.7K requests, 87.7% cache hit rate**, for the models gpt-oss-120b, Qwen4 35B A3B
+  and DeepSeek V4.1 Flash 1214. It covers the pilot, the full runs, the empty-turn diagnosis and the 4,000-token rerun, and was read **before** the
+  Mistral judge cross-check, so that judge's $0.64 is not in it. The list-price estimate for the same work is about $8 (the $6.97 of the full run plus
+  the pilot, the diagnosis and the rerun, see "Spend"). So the hosts did cache, and the real bill was a little under half of the estimate.
   This is one total from the billing page, not recomputed from run files, and not split by model, set or run: **the per-run and
   per-success costs in the tables above stay list-price figures and remain upper bounds**, and the true cost per run of Qwen4 and DeepSeek is
   lower than shown by an amount we cannot attribute to a model. The cost ordering and the frontier above use list prices for all
@@ -199,7 +201,7 @@ agent-independent step count; the model's own step counter is not stored).
 
 ## Spend
 
-List-price agent spend of the full run (estimate; OpenRouter actually billed $3.76 for all open-weight runs, see "Cost"): Qwen4 $0.632 (public) + $0.766 (held-out); DeepSeek $2.015 (public, hit its split cap and skipped 56 runs)
+List-price agent spend of the full run (estimate; OpenRouter Activity page: $3.76 billed for the pilot, the full runs, the diagnosis and the rerun, see "Cost"): Qwen4 $0.632 (public) + $0.766 (held-out); DeepSeek $2.015 (public, hit its split cap and skipped 56 runs)
 + $0.391 (top-up of exactly those 56 runs, merged) + $3.166 (held-out); total **$6.97** against the $8 cap. The judge (Anthropic, separate
 key) cost $0.131. Earlier steps of this PR: pilot $0.131, empty-turn diagnosis about $0.04. The 4,000-token rerun of the 55 cut-off runs cost
 $0.72 including the judge. Folders: `or-full/qwen-public`, `qwen-heldout`, `deepseek-public-k4` (public run plus top-up),
