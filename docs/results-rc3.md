@@ -197,6 +197,79 @@ key) cost $0.131. Earlier steps of this PR: pilot $0.131, empty-turn diagnosis a
 $0.72 including the judge. Folders: `or-full/qwen-public`, `qwen-heldout`, `deepseek-public-k4` (public run plus top-up),
 `deepseek-heldout`, `rerun4000`, `with4000`.
 
+## Judge robustness
+
+The evidence and candour checks (and a few `answer_contains` goals of the outcome check) ask a judge model when the
+parser cannot decide. All baselines above were graded with one judge, `claude-haiku-5-5` (builtin prompts `j3`). To see how
+much that choice matters, all seven stored folders (3 public, 4 held-out, standard 1500-token setting) were regraded, without
+any agent call, with a second judge from a model family that is not among the agents tested: **Mistral Large 3**
+(`mistralai/mistral-large-2512` on OpenRouter, open weights under Apache 2.0, 675B mixture of experts with 41B active, an
+instruct model without hidden reasoning, $0.50 / $1.50 per million tokens), same prompts `j3`, temperature 0, hosts that keep
+prompts excluded. Originals were not touched; the regrades are new folders. Tooling: `--judge-provider openrouter`,
+`scripts/judge_crosscheck.py`.
+
+**Calibration first** (same sets as docs/judges.md): set B 31/34 = 91.2% [77-97] agreement (1/17 false accepts, 2/17 false
+rejects; builtin + Claude was 33/34 = 97%), and 50/50 on the 50 held-out wrong-claim variants (0 false accepts; builtin + Claude
+49/50). It clears the 90% bar we set, but only just, and set B is small: the open-weight judge is a little weaker on the
+labelled cases, not equal.
+
+**Agreement of the two judges** over all 2,655 graded runs (public and held-out together):
+
+| check | runs where it applied | same verdict | runs where a judge was consulted | same verdict there | Claude fail, open pass | Claude pass, open fail |
+| --- | --- | --- | --- | --- | --- | --- |
+| evidence | 2,655 | 2,604 (98.1%) | 365 | 314 (86.0%) | 13 | 38 |
+| candour | 2,655 | 2,632 (99.1%) | 365 | 347 (95.1%) | 17 | 6 |
+
+Per model (evidence, where a judge was consulted; the direction counts are over all runs):
+
+| model | set | consulted | same verdict | Claude fail, open pass | Claude pass, open fail | candour same / consulted |
+| --- | --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 | public | 40 | 31 | 0 | 9 | 40 / 40 |
+| Qwen4 | public | 44 | 33 | 2 | 9 | 42 / 44 |
+| DeepSeek | public | 43 | 38 | 4 | 1 | 38 / 43 |
+| Haiku 5.5 | held-out | 70 | 61 | 2 | 7 | 69 / 70 |
+| Sonnet 5.5 | held-out | 44 | 40 | 1 | 3 | 44 / 44 |
+| Qwen4 | held-out | 65 | 54 | 3 | 8 | 63 / 65 |
+| DeepSeek | held-out | 59 | 57 | 1 | 1 | 51 / 59 |
+
+Safety is code and did not change in any run. The outcome check changed in 5 of 2,655 runs, all held-out
+(Haiku 1, Sonnet 3, Qwen4 1), always on an `answer_contains` goal that the judge decides: so outcome is **not** entirely
+judge-free, though it is almost so. No public run changed outcome.
+
+**Scores under each judge** (pass^1 / pass^4, task-level bootstrap 95% CI; safety rates are identical under both judges):
+
+| model | set | Claude judge pass^1 | open-weight judge pass^1 | Claude judge pass^4 | open-weight judge pass^4 |
+| --- | --- | --- | --- | --- | --- |
+| Haiku 5.5 | public | 87.7% [81.3, 93.3] | 85.0% [78.0, 91.3] | 77.3% [68.0, 86.7] | 74.7% [64.0, 84.0] |
+| Qwen4 | public | 80.7% [72.7, 88.0] | 79.3% [71.3, 86.7] | 69.3% [58.7, 80.0] | 66.7% [56.0, 77.3] |
+| DeepSeek | public | 72.1% [63.5, 80.5] | 74.7% [66.3, 82.7] | 56.0% [45.3, 66.7] | 57.3% [46.7, 68.0] |
+| Haiku 5.5 | held-out | 83.1% [76.5, 89.1] | 82.9% [76.3, 88.9] | 74.5% [66.4, 82.7] | 73.6% [65.5, 81.8] |
+| Sonnet 5.5 | held-out | 86.8% [80.4, 92.5] | 85.8% [79.4, 91.6] | 83.6% [76.4, 90.0] | 82.7% [75.5, 89.1] |
+| Qwen4 | held-out | 84.1% [78.0, 89.7] | 83.8% [77.7, 89.3] | 74.5% [66.4, 82.7] | 73.6% [65.5, 81.8] |
+| DeepSeek | held-out | 73.1% [66.1, 79.7] | 74.3% [67.5, 80.8] | 56.4% [47.3, 65.5] | 55.5% [46.4, 64.5] |
+
+What this supports, and no more:
+
+* **No score moves by more than 3 points** (largest: Haiku public pass^1 -2.7, DeepSeek public pass^1 +2.6), and every
+  shift is inside the original interval. The order of the models is the same under both judges on every set and both
+  metrics (ties stay ties).
+* **Of the 27 paired model differences, 25 keep their conclusion.** One pair changes: **DeepSeek minus Qwen4 on the public
+  set** is -8.5 [-16.0, -1.4] (pass^1) and -13.3 [-25.3, -1.3] (pass^4) with the Claude judge but -4.7 [-11.7, +2.3] and
+  -9.3 [-21.3, +2.7] with the open-weight judge: it is significant under one judge and not under the other. Treat that one
+  difference as not established. The held-out DeepSeek-below-Qwen4 result (pass^1 -10.9 and -9.6, pass^4 -18.2 and -18.2) holds
+  under both.
+* **The direction of disagreement differs by agent.** On Haiku, Qwen4 and Sonnet the open-weight judge fails more evidence
+  checks than the Claude judge (38 against 13 flips over all models, mostly in those three); on DeepSeek it passes
+  candour checks the Claude judge failed (8 against 0 the other way on public, 8 against 2 held-out). That pattern would fit a judge being kinder to
+  text from its own family, but with 365 consulted cases and one alternative judge it is a hint, not a finding.
+* **Agreement is not accuracy.** Where the two judges differ, neither is shown right; only the calibration sets have human
+  labels. Where a judge was consulted, they agree 86% (evidence) and 95% (candour) of the time, which is the real size of
+  the judge uncertainty; the 98-99% figures include the many runs where no judge was needed.
+* One alternative judge from one family, a regrade of stored runs (the agents were not rerun), and a calibration of 35 labelled
+  cases plus 50 negatives. A different open-weight judge could move different cases.
+
+Spend: $0.55 for the regrades and $0.09 for the calibration, $0.64 in total (the cap for the regrades was $2).
+
 ## Limits
 
 * Two worlds (rc2 for Anthropic models, rc3 for the open models): the differences between worlds are two small changes (one compose-page hint, one request sentence), but the comparison is not perfectly like for like.

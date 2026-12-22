@@ -20,7 +20,7 @@ JUDGE_NAMES = ("builtin", "gentlity")
 #: The judge used when ``--judge`` is not given and a judge is wanted (docs/judges.md, "Default").
 DEFAULT_JUDGE = "builtin"
 #: Where the verdicts the builtin judge cached before judges had ids may still be read (read only).
-PROVIDERS = ("anthropic", "ollama")
+PROVIDERS = ("anthropic", "ollama", "openrouter")
 
 
 def make_judge(

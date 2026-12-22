@@ -146,3 +146,37 @@ def test_anthropic_counts_a_reply_cut_off_at_max_tokens():
         "m", api_key="k", client=httpx.Client(transport=httpx.MockTransport(handler))
     )
     assert c.complete("s", [{"role": "user", "content": "x"}]).usage.truncated_responses == 1
+
+
+def test_openrouter_prices_come_from_the_public_models_list():
+    import httpx
+
+    from gpa_bench.llm import ProviderError, openrouter_prices
+
+    body = {"data": [{"id": "x/y", "pricing": {"prompt": "0.0000005", "completion": "0.0000015"}}]}
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=body)))
+    assert openrouter_prices("x/y", http) == (0.5, 1.5)
+    with pytest.raises(ProviderError, match="not in the OpenRouter models list"):
+        openrouter_prices("x/z", http)
+
+
+def test_an_openrouter_judge_needs_a_model_and_is_priced_from_the_models_list(monkeypatch):
+    import gpa_bench.llm as llm
+    from gpa_bench.grader.judge import Judge, make_judge_client
+
+    with pytest.raises(ValueError, match="needs --judge-model"):
+        make_judge_client("openrouter")
+    monkeypatch.setattr(llm, "openrouter_prices", lambda m, client=None: (0.5, 1.5))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    j = Judge(make_judge_client("openrouter", "x/y"))
+    assert j.provider == "openrouter" and j.judge_id == "builtin:openrouter:x/y"
+    assert j.prices == (0.5, 1.5)
+    assert j.manifest()["judge_provider"] == "openrouter"
+
+
+def test_openrouter_requests_exclude_hosts_that_keep_prompts():
+    from gpa_bench.llm import OpenRouterClient
+
+    body = {"max_completion_tokens": 5}
+    OpenRouterClient("x/y", api_key="k")._shape_body(body)
+    assert body["provider"]["data_collection"] == "deny" and body["max_tokens"] == 5

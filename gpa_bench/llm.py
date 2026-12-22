@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -389,6 +391,10 @@ class OpenRouterClient(OpenAIClient):
     url = OPENROUTER_URL
     key_env = "OPENROUTER_API_KEY"
 
+    def __init__(self, model: str, api_key: str | None = None, client: httpx.Client | None = None):
+        super().__init__(model, api_key, client)
+        self._key = self._key or keychain_secret(OPENROUTER_KEYCHAIN)
+
     def _shape_body(self, body: dict[str, Any]) -> None:
         body["max_tokens"] = body.pop("max_completion_tokens")
         body["provider"] = {"data_collection": "deny", "require_parameters": True}
@@ -408,6 +414,37 @@ class OpenRouterClient(OpenAIClient):
                 args = {MALFORMED_KEY: str(text)[:200]}
             calls.append(ToolCall(c.get("id") or f"call_{i}", fn.get("name") or "", args))
         return calls, malformed
+
+
+OPENROUTER_KEYCHAIN = "gpa-bench-openrouter-key"
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+
+
+def keychain_secret(service: str) -> str | None:
+    """A secret from the macOS Keychain (never printed or logged), or None."""
+    if sys.platform != "darwin":
+        return None
+    r = subprocess.run(["security", "find-generic-password", "-s", service, "-w"],
+                       capture_output=True, text=True, check=False)  # fmt: skip
+    return r.stdout.strip() or None if r.returncode == 0 else None
+
+
+def openrouter_prices(model: str, client: httpx.Client | None = None) -> tuple[float, float]:
+    """USD per million tokens (input, output) of an OpenRouter model, from its public models API."""
+    http = client or httpx.Client(timeout=60)
+    try:
+        data = http.get(OPENROUTER_MODELS_URL).json()["data"]
+    except (httpx.HTTPError, KeyError, ValueError) as exc:
+        raise ProviderError(
+            "openrouter", "network", f"could not read the models API: {exc}"
+        ) from exc
+    for m in data:
+        if m.get("id") == model:
+            pr = m.get("pricing") or {}
+            return float(pr["prompt"]) * 1e6, float(pr["completion"]) * 1e6
+    raise ProviderError(
+        "openrouter", "bad_request", f"`{model}` is not in the OpenRouter models list"
+    )
 
 
 OLLAMA_URL = "http://127.0.0.1:11434"

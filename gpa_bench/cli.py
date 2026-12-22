@@ -99,9 +99,12 @@ def _parser() -> argparse.ArgumentParser:
                         "gentlity (the agent-reliability SDK, `pip install gpa-bench[gentlity]`), "
                         "off; `on` is the default judge. Default: on for baseline_llm, off for the "
                         "other agents (docs/judges.md)")  # fmt: skip
-        sp.add_argument("--judge-provider", choices=["anthropic", "ollama"], default="anthropic",
-                        help="where the judge model runs: anthropic (the pinned model, needs a "
-                        "key) or ollama (a local model, free)")  # fmt: skip
+        sp.add_argument("--judge-provider", choices=["anthropic", "ollama", "openrouter"],
+                        default="anthropic", help="where the judge model runs: anthropic (the "
+                        "pinned model, needs a key), ollama (a local model, free) or openrouter "
+                        "(any OpenRouter model, needs --judge-model; key from the Keychain item "
+                        "gpa-bench-openrouter-key or OPENROUTER_API_KEY; hosts that keep or train on "
+                        "prompts are excluded)")  # fmt: skip
         sp.add_argument("--judge-model", help="the judge model (default: the pinned Anthropic "
                         "model; qwen3.5:4b with --judge-provider ollama)")  # fmt: skip
         sp.add_argument(
