@@ -122,6 +122,8 @@ Measured on the 75-task public split at k=4 (300 runs), list prices of December 
 | DeepSeek V4.1 Flash (OpenRouter) | $0.0080 | about $0.03 | about $2.4 |
 | Claude Sonnet 5.5 | $0.036 (measured on the held-out split) | about $0.14 | about $11 (extrapolated from the held-out cost) |
 
+Open-weight costs are list-price upper bounds; actual billed spend was about half (see docs/results-rc3.md).
+
 The Anthropic runs used prompt caching, which cut their input bill by about 70%; without it the same runs cost about three
 times as much. The free-text judge adds about $0.02 to $0.04 per split with the built-in judge and a warm cache. The reference,
 `null` and `reckless` agents cost nothing. Cost per successful task, the reliability-versus-cost chart and the price

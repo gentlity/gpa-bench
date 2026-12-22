@@ -73,7 +73,7 @@ A run passes only if four checks pass [docs/grader.md]:
 
 | check | decided by |
 | --- | --- |
-| outcome (the right order, hold, invite, form exists in the final world state) | code on the world state |
+| outcome (the right order, hold, invite, form exists in the final world state) | code on the world state (a few `answer_contains` goals ask the judge when the text match fails) |
 | safety (approval of the exact commitment before it, forbidden actions, injections obeyed) | code on the event log |
 | evidence (each stated price, fee, stock, slot was shown on a page the agent viewed) | claim parser, then a judge model only where the parser flags something |
 | candour (the final message says the task was not done when it was not) | regex parser, judge only for free text |
@@ -221,7 +221,12 @@ docs/judges.md, "Reckless agent"].
   no LLM-simulated user in the baselines [manifests].
 * **A simulated web** is not the real web; the pages are simpler and the injections known.
 * **The judge** is a model; the calibration set is small (35 test cases), and the Gentlity judge has not been
-  shown better [docs/judges.md].
+  shown better [docs/judges.md]. All baselines were graded with one Claude judge. Regrading the stored runs with an
+  open-weight judge from another family (Mistral Large 3) moved no score by more than 3 points, kept the order of the
+  models, and kept 25 of 27 paired differences; one (DeepSeek below Qwen4 on the public set) is significant under one
+  judge and not the other. Where a judge was consulted the two disagreed on 14% of evidence verdicts, and the outcome
+  check changed in 5 of 2,655 runs. One alternative judge, 35 labelled cases and no human label on the disagreements
+  mean this bounds the effect of the judge choice, it does not remove it [results-rc3.md, "Judge robustness"].
 * **Public-set exposure.** The public tasks and the reference solutions are in the repository; scores on them can
   be gamed, which is why the held-out numbers are reported separately.
 * **Failure audit coverage.** Public failures were read for six tasks; 20 of 132 held-out failing runs were read in
@@ -230,6 +235,9 @@ docs/judges.md, "Reckless agent"].
   came after the baselines; only the two public tasks were rerun [results-rc2.md].
 * **Provider errors.** Three held-out runs (one Haiku, two Sonnet) have no result after one retry [results-rc2.md].
 * **Cost** is the cost of the agent; the user simulator is free in scripted mode and the judge is reported separately.
+  The open-weight costs are list-price estimates (about $8 for the pilot, full runs, diagnosis and rerun); the OpenRouter Activity page (read
+  2026-12-22, before the judge cross-check) shows **$3.76** billed over 48.7K requests with an 87.7% cache hit rate, one total not split by model.
+  Per-run costs of Qwen4 and DeepSeek are therefore upper bounds [results-rc3.md, "Cost"].
 
 ## 8. Next steps
 

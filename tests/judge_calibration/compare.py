@@ -127,7 +127,7 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", choices=["builtin", "gentlity"], required=True)
-    ap.add_argument("--provider", choices=["anthropic", "ollama"], default="ollama")
+    ap.add_argument("--provider", choices=["anthropic", "ollama", "openrouter"], default="ollama")
     ap.add_argument("--model")
     ap.add_argument("--think", action="store_true")
     ap.add_argument("--cases", type=Path, default=Path("tests/judge_calibration/cases.jsonl"))

@@ -127,3 +127,10 @@ matching GPA-Bench concept).
 `sdk-rubrics/gpa-bench/` holds the three rubrics (Apache-2.0, version `2026-12.r2`, byte-identical to
 `gpa_bench/grader/rubrics/`; a test checks it; `scripts/package_sdk_rubrics.py` rebuilds it).
 `sdk-rubrics/PR_DESCRIPTION.md` is a draft for kamleshd07/agent-reliability; it has not been opened.
+
+## Cross-check with an open-weight judge
+
+`--judge-provider openrouter --judge-model <id>` runs the builtin judge on any OpenRouter model (key from the Keychain item
+`gpa-bench-openrouter-key` or `OPENROUTER_API_KEY`; `provider.data_collection = "deny"`; temperature 0; priced from the models
+API). `scripts/judge_crosscheck.py` compares two gradings of the same runs. Result with Mistral Large 3:
+docs/results-rc3.md, "Judge robustness".

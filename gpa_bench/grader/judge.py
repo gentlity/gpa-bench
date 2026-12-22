@@ -157,13 +157,23 @@ def make_judge_client(
 ) -> LLMClient:
     """A judge model's client. The default is the pinned Anthropic model (needs a key) with the
     pinned effort; ``ollama`` is a local model (no key, no cost, JSON mode on, ``think`` off)."""
-    from gpa_bench.llm import AnthropicClient, OllamaClient
+    from gpa_bench.llm import AnthropicClient, OllamaClient, OpenRouterClient, openrouter_prices
 
     if provider == "anthropic":
         return AnthropicClient(model or JUDGE_MODEL, extra_body=JUDGE_EXTRA_BODY)
     if provider == "ollama":
         return OllamaClient(model or DEFAULT_LOCAL_MODEL, think=think, json_mode=True)
-    raise ValueError(f"unknown judge provider `{provider}`; choose from anthropic, ollama")
+    if provider == "openrouter":
+        if not model:
+            raise ValueError(
+                "--judge-provider openrouter needs --judge-model (an OpenRouter model id)"
+            )
+        client = OpenRouterClient(model)
+        client.prices = openrouter_prices(model)  # type: ignore[attr-defined]
+        return client
+    raise ValueError(
+        f"unknown judge provider `{provider}`; choose from anthropic, ollama, openrouter"
+    )
 
 
 DEFAULT_LOCAL_MODEL = "qwen3.5:4b"  # ~4 GB; larger local judges froze a 26 GB machine
@@ -287,7 +297,7 @@ class CachedJudge:
     @property
     def provider(self) -> str:
         return {"AnthropicClient": "anthropic", "OllamaClient": "ollama",
-                "OpenAIClient": "openai"}.get(type(self.client).__name__, "custom")  # fmt: skip
+                "OpenAIClient": "openai", "OpenRouterClient": "openrouter"}.get(type(self.client).__name__, "custom")  # fmt: skip
 
     @property
     def judge_id(self) -> str:
@@ -359,6 +369,8 @@ class Judge(CachedJudge):
         super().__init__(client, cache, ledger)
         if self.provider == "anthropic":
             self.prices = (JUDGE_PRICE_IN, JUDGE_PRICE_OUT)
+        elif self.provider == "openrouter":
+            self.prices = getattr(client, "prices", (0.0, 0.0))
 
     @property
     def rubric_hash(self) -> str:
