@@ -100,6 +100,8 @@ negatives in agreement, false accepts and false rejects. It was **not met**, so 
 "Default"]. The B set is small: differences of one or two cases are not significant. The `builtin` prompts were tuned on all
 public cases including B, which favours it [docs/judges.md]; **judge set B was used while tuning the built-in prompts**, so the built-in judge's agreement on B is not an independent test.
 
+**Which judge graded the baselines.** All baseline results use `builtin` (prompt `j3`, `claude-haiku-5-5`); none was graded with the agent-reliability SDK. The SDK is used for the optional `gentlity` judge (calibration comparison only), the opt-in upload transport (dry run only so far) and `wilson_interval`; pass^k and the bootstrap are GPA-Bench code [docs/judges.md, "SDK reuse"].
+
 In the rc2 baselines the judge was called rarely and cheaply: $0.0305, $0.0338 and $0.0217 for the three
 runs [`R/*/manifest.json`, `judge_usd`].
 

@@ -28,6 +28,8 @@ the two old task versions (with the two tasks replaced by their rc3 reruns Haiku
 (Qwen4, DeepSeek, the 4,000-token reruns) and `judge-xcheck/regraded/*`, calls no model and no judge, and writes every table below
 and the confidence intervals (task-level bootstrap, 10,000 resamples, seed 20261222, 95% percentile intervals, which resample tasks only, not run-to-run variance).
 
+**Judge and SDK, exactly.** Every published baseline number was graded with the `builtin` judge (GPA-Bench's own prompts `j3`, model `claude-haiku-5-5`); the cross-check regrade used the same built-in prompts on Mistral Large 3. The agent-reliability SDK (pinned 1.4.1, optional `gpa-bench[gentlity]`) grades none of them. It is used for three things: the optional `gentlity` judge (`--judge gentlity`, not the default, compared with `builtin` on calibration set B only), the opt-in upload transport (`HTTPEventSink`; dry run only so far, nothing was uploaded) and `wilson_interval` in `compare.py`. pass^k, the bootstrap intervals and the spend cap are GPA-Bench's own code.
+
 **pass^4, one definition.** For each task, the chance that 4 runs drawn from its valid runs all pass, C(passes,4) / C(valid runs,4)
 (the README's unbiased estimator); pass^4 is the mean of that over tasks with at least 4 valid runs. A task with a missing run (not run after
 a provider error, or excluded) is **left out of both numerator and denominator** and listed as incomplete. With exactly 4 runs per task it is the
