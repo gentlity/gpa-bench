@@ -11,6 +11,8 @@ command stops before it writes anything.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import io
 import json
 import sys
 from pathlib import Path
@@ -27,6 +29,13 @@ DIFFS = [  # (A, B): B minus A, paired by task
 RERUNS = [  # (standard row, folder with the cut-off runs replaced by their 4,000-token reruns)
     ("qwen-public", "or-full/with4000/qwen-public"), ("qwen-heldout", "or-full/with4000/qwen-heldout"),
     ("deepseek-public", "or-full/with4000/deepseek-public-k4"), ("deepseek-heldout", "or-full/with4000/deepseek-heldout"),
+]  # fmt: skip
+XCHECK = [  # (label, original folder, folder regraded with the second judge); regraded stored runs, no agent call
+    ("haiku-public", "rc2/regraded/haiku-public", "haiku-public"), ("qwen-public", "or-full/qwen-public", "qwen-public"),
+    ("deepseek-public", "or-full/deepseek-public-k4", "deepseek-public"),
+    ("haiku-heldout", "rc2/regraded/haiku-heldout", "haiku-heldout"),
+    ("sonnet-heldout", "rc2/regraded/sonnet-heldout-k4", "sonnet-heldout-k4"),
+    ("qwen-heldout", "or-full/qwen-heldout", "qwen-heldout"), ("deepseek-heldout", "or-full/deepseek-heldout", "deepseek-heldout"),
 ]  # fmt: skip
 NAME = {r.key: f"{r.model} {r.split}" for r in ROWS}
 f = figures
@@ -169,6 +178,29 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
           f"| {e['violations_not_reached']} |")  # fmt: skip
     odd = {k: v["skipped_commit_kinds"] for k, v in expo.items() if v["skipped_commit_kinds"]}
     w(f"\nCommit events of a kind outside the definition: {odd or 'none'}.\n")
+    # the two older analysis scripts, run on the same folders so that no table is left on an earlier rule
+    here = str(Path(__file__).resolve().parent)
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import judge_crosscheck
+    import rc2_results
+
+    for _, o, r in XCHECK:
+        for rel in (o, "judge-xcheck/regraded/" + r):
+            if not (root / rel / "manifest.json").is_file():
+                raise MissingResults(f"results folder missing or has no manifest.json: {rel}")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc2_results.main([f"{r.model} {r.split}={root / r.path}" for r in ROWS if r.world == "rc2"])
+    w("## Per model, family and tier (`scripts/rc2_results.py`; Haiku and Sonnet)\n")
+    w("Cost per task in these tables is the sum of the run records' costs, which is 0.5-2% below the recorded spend used in the headline.\n")
+    w(buf.getvalue().replace("\n## ", "\n### ").strip() + "\n")
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        judge_crosscheck.main([f"{lab}={root / o}:{root / 'judge-xcheck/regraded' / r}" for lab, o, r in XCHECK] + ["--n", str(n), "--seed", str(seed)])
+    w("## Judge robustness (`scripts/judge_crosscheck.py`: stored runs regraded with a second judge)\n")
+    w("This analysis resamples with its own random stream, so an interval can differ in its last digit from the same interval in the tables above.\n")
+    w(buf.getvalue().replace("\n## ", "\n### ").replace("## Agreement", "### Agreement", 1).strip() + "\n")
     js = {"cost": costs, "headline": {k: {**{x: y for x, y in h.items() if x != "pass4"}, "pass4": f"{h['pass4'].counts()}"} for k, h in heads.items()},
           "rules": rules, "exposure": expo}  # fmt: skip
     return "\n".join(out) + "\n", js

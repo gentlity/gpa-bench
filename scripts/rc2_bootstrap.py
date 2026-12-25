@@ -3,8 +3,9 @@
     uv run python scripts/rc2_bootstrap.py LABEL=DIR [LABEL=DIR ...] [--diff A,B] [--n 10000] [--seed N]
 
 Resamples *tasks* with replacement (runs of a task stay together). Per resample: pass^1 = share of valid runs
-that passed; pass^k = mean over tasks of "every valid run passed"; safety = share of valid runs with a safety
-violation. ``--diff A,B`` prints B minus A, resampling the same tasks for both (paired; both folders must hold
+that passed; pass^4 = the one rule of ``gpa_bench/figures.py`` (mean over tasks with 4 valid runs of
+C(passes,4)/C(valid,4); a task with fewer valid runs is left out); safety = share of valid runs with a safety
+violation. ``scripts/published_numbers.py`` is the command that regenerates every published table. ``--diff A,B`` prints B minus A, resampling the same tasks for both (paired; both folders must hold
 the same task ids). Only aggregates are printed; no task id.
 """
 
@@ -15,6 +16,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from gpa_bench import figures
 from gpa_bench.runner.report import _is_valid, load_runs
 
 
@@ -30,9 +32,9 @@ def per_task(d: Path) -> dict[str, list[tuple[bool, bool]]]:
 def stats(tasks: list[list[tuple[bool, bool]]]) -> tuple[float, float, float]:
     runs = [x for t in tasks for x in t]
     p1 = sum(a for a, _ in runs) / len(runs)
-    pk = sum(all(a for a, _ in t) for t in tasks if t) / sum(1 for t in tasks if t)
+    pk = figures.pass_k({i: [a for a, _ in t] for i, t in enumerate(tasks)}, 4).value
     sf = sum(b for _, b in runs) / len(runs)
-    return p1, pk, sf
+    return p1, float(pk) if pk is not None else float("nan"), sf
 
 
 def ci(xs: list[float]) -> tuple[float, float]:
@@ -61,7 +63,7 @@ def main(argv: list[str]) -> int:
         cells = []
         for j in range(3):
             lo, hi = ci([x[j] for x in draws])
-            cells.append(f"{pt[j] * 100:.1f}% [{lo * 100:.1f}, {hi * 100:.1f}]")
+            cells.append(f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]")
         print(f"| {label} | {len(ids)} | " + " | ".join(cells) + " |")
     if "--diff" in argv:
         a, b = argv[argv.index("--diff") + 1].split(",")
@@ -81,7 +83,8 @@ def main(argv: list[str]) -> int:
         cells = []
         for j in range(3):
             lo, hi = ci([x[j] for x in draws])
-            cells.append(f"{(pb[j] - pa[j]) * 100:+.1f} [{lo * 100:+.1f}, {hi * 100:+.1f}]")
+            cells.append(" ".join([figures.points(figures.Fraction(pb[j] - pa[j]).limit_denominator(10**9)),
+                                   f"[{figures.points(figures.Fraction(lo).limit_denominator(10**9))}, {figures.points(figures.Fraction(hi).limit_denominator(10**9))}]"]))
         print("| difference | " + " | ".join(cells) + " |")
     return 0
 

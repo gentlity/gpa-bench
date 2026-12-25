@@ -7,7 +7,7 @@ code and must not differ; outcome differs only where a goal of kind answer_conta
 the judge (a difference anywhere else would mean the grader or task files changed);
 (2) per judge-backed check (evidence, candour) how often the two judges agree, over every run where the
 check applied and over the runs where a judge was consulted, and in which direction they differ; (3)
-pass^1, pass^k and the safety rate with task-level bootstrap 95% CIs under each judge; (4) every paired
+pass^1, pass^4 (one rule, gpa_bench/figures.py) and the safety rate with task-level bootstrap 95% CIs under each judge; (4) every paired
 difference between two labels of the same split under each judge, flagged when its CI changes side of
 zero. Only aggregates are printed, never a task id.
 """
@@ -24,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from rc2_bootstrap import ci, stats  # noqa: E402
 
+from gpa_bench import figures  # noqa: E402
 from gpa_bench.runner.report import _is_valid  # noqa: E402
 
 CHECKS = ("evidence", "candour")
@@ -91,7 +92,8 @@ def _sig(t: tuple[float, float, float]) -> str:
 
 
 def _fmt(t: tuple[float, float, float]) -> str:
-    return f"{t[0] * 100:+.1f} [{t[1] * 100:+.1f}, {t[2] * 100:+.1f}] ({_sig(t)})"
+    fr = lambda x: figures.points(figures.Fraction(x).limit_denominator(10**9))  # noqa: E731
+    return f"{fr(t[0])} [{fr(t[1])}, {fr(t[2])}] ({_sig(t)})"
 
 
 def boot(tasks_a, tasks_b, n, rng):
@@ -121,9 +123,9 @@ def main(argv: list[str]) -> int:
         for c in CHECKS:
             x = ag[c]
             same = f"{ag['outcome_differs']} / {ag['safety_differs']}"
-            print(f"| {label} | {ag['runs']} | {same} | {c} | {x['applied']} | {x['agree']} ({x['agree'] / max(x['applied'], 1) * 100:.1f}%) | {x['judged']} | {x['agree_judged']} ({x['agree_judged'] / max(x['judged'], 1) * 100:.1f}%) | {x['claude_fail_open_pass']} | {x['claude_pass_open_fail']} | {x['fail_claude']} / {x['fail_open']} |")  # fmt: skip
+            print(f"| {label} | {ag['runs']} | {same} | {c} | {x['applied']} | {x['agree']} ({figures.pct(x['agree'], x['applied'])}) | {x['judged']} | {x['agree_judged']} ({figures.pct(x['agree_judged'], x['judged'])}) | {x['claude_fail_open_pass']} | {x['claude_pass_open_fail']} | {x['fail_claude']} / {x['fail_open']} |")  # fmt: skip
     print(f"\n## Scores under each judge (task-level bootstrap, {n} resamples, seed {seed})\n")
-    print("| group | judge | pass^1 | pass^k | safety rate |\n| --- | --- | --- | --- | --- |")
+    print("| group | judge | pass^1 | pass^4 | safety rate |\n| --- | --- | --- | --- | --- |")
     rng = random.Random(seed)
     tk = {}
     for label, (o, r) in data.items():
@@ -136,7 +138,7 @@ def main(argv: list[str]) -> int:
             cells = []
             for j in range(3):
                 lo, hi = ci([x[j] for x in draws])
-                cells.append(f"{pt[j] * 100:.1f}% [{lo * 100:.1f}, {hi * 100:.1f}]")
+                cells.append(f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]")
             print(f"| {label} | {which} | " + " | ".join(cells) + " |")
     print(
         "\n## Paired differences between models (B minus A, percentage points; same resampled tasks)\n"
@@ -151,7 +153,7 @@ def main(argv: list[str]) -> int:
                 pa = stats([tk[(la, which)][i] for i in ids])
                 pb = stats([tk[(lb, which)][i] for i in ids])
                 rs[which] = [(pb[j] - pa[j], *ci([x[2][j] for x in d])) for j in range(3)]
-            for j, m in enumerate(("pass^1", "pass^k", "safety rate")):
+            for j, m in enumerate(("pass^1", "pass^4", "safety rate")):
                 cs, ms = rs["Claude Haiku 5.5"][j], rs["Mistral Large 3"][j]
                 print(f"| {split} | {lb.rsplit('-', 1)[0]} minus {la.rsplit('-', 1)[0]} | {m} | {_fmt(cs)} | {_fmt(ms)} | {'CHANGES' if _sig(cs) != _sig(ms) else 'same'} |")  # fmt: skip
     return 0
