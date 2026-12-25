@@ -64,7 +64,9 @@ class PassK:
     denominator: int  # tasks with at least k valid runs
     tasks: int  # tasks with at least one run
     incomplete: int  # tasks with fewer than k valid runs (left out)
-    all_pass_among_incomplete: int  # of those, tasks whose valid runs all passed (the old rule counted them)
+    all_pass_among_incomplete: (
+        int  # of those, tasks whose valid runs all passed (the old rule counted them)
+    )
 
     @property
     def value(self) -> Fraction | None:

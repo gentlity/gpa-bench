@@ -138,7 +138,9 @@ def main(argv: list[str]) -> int:
             cells = []
             for j in range(3):
                 lo, hi = ci([x[j] for x in draws])
-                cells.append(f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]")
+                cells.append(
+                    f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]"
+                )
             print(f"| {label} | {which} | " + " | ".join(cells) + " |")
     print(
         "\n## Paired differences between models (B minus A, percentage points; same resampled tasks)\n"

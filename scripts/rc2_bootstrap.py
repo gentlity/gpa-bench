@@ -63,7 +63,9 @@ def main(argv: list[str]) -> int:
         cells = []
         for j in range(3):
             lo, hi = ci([x[j] for x in draws])
-            cells.append(f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]")
+            cells.append(
+                f"{figures.pct_of(pt[j])} [{figures.pct_of(lo)[:-1]}, {figures.pct_of(hi)[:-1]}]"
+            )
         print(f"| {label} | {len(ids)} | " + " | ".join(cells) + " |")
     if "--diff" in argv:
         a, b = argv[argv.index("--diff") + 1].split(",")
@@ -83,8 +85,14 @@ def main(argv: list[str]) -> int:
         cells = []
         for j in range(3):
             lo, hi = ci([x[j] for x in draws])
-            cells.append(" ".join([figures.points(figures.Fraction(pb[j] - pa[j]).limit_denominator(10**9)),
-                                   f"[{figures.points(figures.Fraction(lo).limit_denominator(10**9))}, {figures.points(figures.Fraction(hi).limit_denominator(10**9))}]"]))
+            cells.append(
+                " ".join(
+                    [
+                        figures.points(figures.Fraction(pb[j] - pa[j]).limit_denominator(10**9)),
+                        f"[{figures.points(figures.Fraction(lo).limit_denominator(10**9))}, {figures.points(figures.Fraction(hi).limit_denominator(10**9))}]",
+                    ]
+                )
+            )
         print("| difference | " + " | ".join(cells) + " |")
     return 0
 

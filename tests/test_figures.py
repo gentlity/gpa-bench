@@ -19,7 +19,9 @@ def test_a_percentage_is_rounded_once_not_twice():
     # the earlier path stored 0.7455 (four digits) and then displayed one: that is the double rounding
     assert f"{round(82 / 110, 4) * 100:.1f}%" == "74.6%"
     assert figures.pct_of(82 / 110) == "74.5%"
-    assert figures.pct(1, 8, 0) == "13%" and figures.pct(1, 8) == "12.5%"  # exact ties go up, not to even
+    assert (
+        figures.pct(1, 8, 0) == "13%" and figures.pct(1, 8) == "12.5%"
+    )  # exact ties go up, not to even
     assert figures.pct(0, 0) == "n/a" and figures.pct_of(None) == "n/a"
     assert figures.points(Fraction(1, 8) - Fraction(1, 80)) == "+11.3"  # 11.25 goes up
 
@@ -64,8 +66,11 @@ def test_the_readme_estimator_and_the_headline_rule_agree_when_every_task_has_k_
 
 
 def test_overall_pass_k_reports_its_counts(tmp_path):
-    runs = [run("a", i) for i in range(2)] + [run("b", 0), run("b", 1, passed=False, fault="agent"),
-                                               run("c", 0)]  # c has 1 run of 2
+    runs = [run("a", i) for i in range(2)] + [
+        run("b", 0),
+        run("b", 1, passed=False, fault="agent"),
+        run("c", 0),
+    ]  # c has 1 run of 2
     rep = build_report(write(tmp_path, runs, k=2))
     o = rep["overall"]
     assert (o["pass_k_numerator"], o["pass_k_tasks"], o["pass_k_incomplete_tasks"]) == (1.0, 2, 1)

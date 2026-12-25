@@ -80,7 +80,9 @@ def main(argv: list[str]) -> int:
                 rs = Counter(
                     x for r in runs if r["task_id"] == t and not r["passed"] for x in r["reasons"]
                 )
-                print(f"| {t} | {figures.pct_of(s['pass_1'])} | {s['pass_k'] if s['pass_k'] is None else figures.pct_of(s['pass_k'])} | {dict(rs)} |")
+                print(
+                    f"| {t} | {figures.pct_of(s['pass_1'])} | {s['pass_k'] if s['pass_k'] is None else figures.pct_of(s['pass_k'])} | {dict(rs)} |"
+                )
     return 0
 
 

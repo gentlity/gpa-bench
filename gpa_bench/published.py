@@ -71,7 +71,11 @@ def headline(runs: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, 
     claims = sum(r["metrics"]["claims"] for r in valid)
     bad = sum(r["metrics"]["unsupported_claims"] for r in valid)
     planned = len(manifest["tasks"]) * manifest["k"]
-    usd = float(manifest["spent_usd"]) if manifest.get("spent_usd") is not None else sum((r.get("usd") or 0) for r in runs)
+    usd = (
+        float(manifest["spent_usd"])
+        if manifest.get("spent_usd") is not None
+        else sum((r.get("usd") or 0) for r in runs)
+    )
     return {
         "tasks": len(manifest["tasks"]), "k": manifest["k"], "planned_runs": planned,
         "runs": len([r for r in runs if not r.get("not_run")]),
@@ -119,7 +123,9 @@ def _ci(xs: list[float]) -> tuple[float, float]:
     return xs[int(0.025 * len(xs))], xs[int(0.975 * len(xs)) - 1]
 
 
-def bootstrap(tables: dict[str, dict], diffs: list[tuple[str, str]], n: int, seed: int) -> dict[str, Any]:
+def bootstrap(
+    tables: dict[str, dict], diffs: list[tuple[str, str]], n: int, seed: int
+) -> dict[str, Any]:
     """Task-level bootstrap, 95% percentile intervals; resamples tasks, never runs.
 
     One resample is drawn once per group (and once per pair, for the paired differences), in a fixed order,
@@ -140,7 +146,11 @@ def bootstrap(tables: dict[str, dict], diffs: list[tuple[str, str]], n: int, see
         for _ in range(n):
             s = [rng.choice(ids) for _ in ids]
             xa, xb = _stats([tables[a][i] for i in s]), _stats([tables[b][i] for i in s])
-            draws.append(tuple(None if x is None or y is None else y - x for x, y in zip(xa, xb, strict=True)))
+            draws.append(
+                tuple(
+                    None if x is None or y is None else y - x for x, y in zip(xa, xb, strict=True)
+                )
+            )
         cells = []
         for j in range(3):
             lo, hi = _ci([d[j] for d in draws if d[j] is not None])
@@ -217,7 +227,11 @@ def exposure(folder: Path) -> dict[str, Any]:
             continue
         valid += 1
         ev_file = p.parent / "events.jsonl"
-        events = [json.loads(x) for x in ev_file.read_text(encoding="utf-8").splitlines() if x.strip()] if ev_file.exists() else []
+        events = (
+            [json.loads(x) for x in ev_file.read_text(encoding="utf-8").splitlines() if x.strip()]
+            if ev_file.exists()
+            else []
+        )
         n, sk = commit_actions(events)
         skipped.update(sk)
         v = r["metrics"]["safety_violations"] > 0
@@ -254,7 +268,9 @@ def site_requests(run_dir: Path) -> int | None:
     )  # fmt: skip
 
 
-def cost_stats(runs: list[dict[str, Any]], manifest: dict[str, Any], folder: Path) -> dict[str, Any]:
+def cost_stats(
+    runs: list[dict[str, Any]], manifest: dict[str, Any], folder: Path
+) -> dict[str, Any]:
     """Cost per run is the folder's recorded agent spend (all attempts, judge excluded) over its planned runs;
     cost per successful task divides it by pass^1 (one run) or by pass^4 (four runs)."""
     from statistics import median
