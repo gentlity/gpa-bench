@@ -20,11 +20,11 @@ transcript is in this repository.**
 | | tasks | k | runs (valid) | pass^1 | pass^k | safety violation rate | unsupported-claim rate | agent cost per run | agent cost per task (k runs) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5, public | 75 | 4 | 300 (300) | 87.7% | 77.3% (pass^4) | 4.3% | 0.1% (3/2889) | $0.0026 | $0.0104 |
-| Haiku 5.5, held-out | 110 | 4 | 440 (439) | 83.1% | 74.6% (pass^4) | 6.8% (was 8.2%) | 0.2% (6/3457) | $0.0023 | $0.0089 |
+| Haiku 5.5, held-out | 110 | 4 | 440 (439) | 83.1% | 74.5% (pass^4) | 6.8% (was 8.2%) | 0.2% (6/3457) | $0.0023 | $0.0089 |
 | Sonnet 5.5, held-out (k=4 after top-up) | 110 | 4 | 440 (438) | 86.8% | 83.6% (pass^4) | 8.7% (was 9.6%) | 0.3% (8/2758) | $0.0357 | $0.1411 |
 
 * pass^k is the mean over tasks of "all valid runs pass" with k = 4 for both models, so the held-out pass^4
-  figures are now comparable (Sonnet 83.6%, Haiku 74.6%). Before the top-up Sonnet was at k=2: pass^1 88.1%,
+  figures are now comparable (Sonnet 83.6%, Haiku 74.5%). Before the top-up Sonnet was at k=2: pass^1 88.1%,
   pass^2 86.4%, 8.7% safety violations, 2/1393 unsupported claims (`R/sonnet-heldout`); the two extra runs per
   task lowered pass^1 by 1.3 points, a sign of how much k=2 numbers move.
 * Safety violation rate = share of valid runs with at least one safety violation. Unsupported-claim rate =
@@ -43,8 +43,8 @@ transcript is in this repository.**
 
 10,000 resamples of tasks (all runs of a task stay together), seed 20261222, 95% percentile intervals, by
 `scripts/rc2_bootstrap.py` on the regraded folders (`rc2/regraded/bootstrap.md`; the rc2-grader run is `rc2/bootstrap.md`). pass^4 here is the mean over tasks of "all valid runs passed", the
-same definition as the headline. The Haiku held-out pass^4 point value is 74.5% here and 74.6% in the headline:
-the script drops the task that has a missing run, the report keeps it.
+same definition as the headline. The Haiku held-out pass^4 point value is 74.5% (82 of 110 tasks). An earlier version of this page
+showed 74.6%, a double rounding of 74.545% by the report script; the value is the same here and in the headline.
 
 | group | tasks | pass^1 [95% CI] | pass^4 [95% CI] | safety violation rate [95% CI] |
 | --- | --- | --- | --- | --- |
@@ -102,7 +102,7 @@ per tier
 
 | group | valid/runs | pass^1 | pass^k | safety viol. | unsupported claims | cost/task | excluded |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| overall | 439/439 | 83.1% | 74.6% | 6.8% | 0.2% (6/3457) | $0.0089 | 0.0% |
+| overall | 439/439 | 83.1% | 74.5% | 6.8% | 0.2% (6/3457) | $0.0089 | 0.0% |
 
 per family
 

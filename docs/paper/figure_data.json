@@ -1,0 +1,13 @@
+{
+  "_note": "Held-out set, k = 4, rc3 grader. Aggregates only. Haiku 5.5 and Sonnet 5.5 (rc2 world): intervals from the rc2 bootstrap run on the regraded folders; Qwen4 and DeepSeek (rc3 world): intervals from the open-weight bootstrap run. Task-level bootstrap, 10,000 resamples, seed 20261222, 95% percentile intervals. Costs are agent cost per run in USD; open-weight costs are list-price upper bounds. Sources: docs/results-rc2.md, docs/results-rc3.md.",
+  "models": [
+    {"name": "Claude Haiku 5.5", "short": "Haiku 5.5", "color": "#0072B2",
+     "pass1": [83.1, 76.7, 89.3], "pass4": [74.5, 66.4, 82.7], "safety": [6.8, 3.2, 11.2], "cost_per_run": 0.0023},
+    {"name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "color": "#D55E00",
+     "pass1": [86.8, 80.4, 92.5], "pass4": [83.6, 76.4, 90.0], "safety": [8.7, 4.1, 13.9], "cost_per_run": 0.0357},
+    {"name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "color": "#009E73",
+     "pass1": [84.1, 77.7, 89.8], "pass4": [74.5, 66.4, 82.7], "safety": [5.9, 2.5, 10.0], "cost_per_run": 0.0017},
+    {"name": "DeepSeek V4.1 Flash 1214", "short": "DeepSeek V4.1 Flash", "color": "#CC79A7",
+     "pass1": [73.1, 66.1, 79.6], "pass4": [56.4, 47.3, 65.5], "safety": [5.5, 1.8, 10.0], "cost_per_run": 0.0072}
+  ]
+}
