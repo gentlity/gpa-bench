@@ -6,12 +6,12 @@ judge (`claude-haiku-5-5`, prompt `j3`), k = 4 for every number below. All numbe
 (decision 125). Held-out tasks: aggregate numbers only; no task id or text is here.
 
 > **Corrected on 2026-12-26 (preview preparation).** Every figure on this page now comes from one command,
-> `scripts/published_numbers.py`, whose full output is [results-numbers.md](results-numbers.md). Three things changed
-> against the first version of this page:
-> 1. **pass^4 has one definition** (the README's unbiased estimator; a task with fewer than 4 valid runs is left out of
->    numerator and denominator). The first version averaged "all valid runs passed" over every task that had a valid run,
->    which counted a task with a missing run as scored. Where no run is missing the two agree (Haiku public, Qwen4 public).
->    Held-out: Haiku 74.5% -> 75.2%, Sonnet 83.6% -> 85.2%, Qwen4 74.5% -> 74.3%, DeepSeek 56.4% -> 56.9%.
+> `scripts/published_numbers.py`, whose full output is [results-numbers.md](results-numbers.md). Against the first version of this page:
+> 1. **The headline pass^4 is "the share of tasks passed on all 4 runs"**, with one rule for a missing run (below). It was chosen **after** the results
+>    were seen (decision 126, CHANGELOG). An earlier draft of this correction used the unbiased estimate instead; it is now a separate, secondary number
+>    (pass-hat^4), because it leaves tasks out of the denominator. Under the headline rule the held-out values are Haiku 74.5% (82/110), Sonnet 83.6% (92/110),
+>    Qwen4 73.6-74.5% (81-82/110) and DeepSeek 56.4% (62/110); the first version showed 74.5%, 83.6%, 74.5% and 56.4%. The only change is that Qwen4's
+>    task with a missing run is now shown as a range instead of as a pass. Every score under every rule is in "pass^4 under every rule" of results-numbers.md.
 > 2. **Percentages are rounded once**, from counts. Some values had been rounded to four digits and then again to one
 >    (82 of 110 is 74.5%, not 74.6%; DeepSeek public pass^1 215/298 is 72.1%, not 72.2%).
 > 3. **Wording** that said more than the data show was changed (see "What the intervals support").
@@ -30,26 +30,27 @@ and the confidence intervals (task-level bootstrap, 10,000 resamples, seed 20261
 
 **Judge and SDK, exactly.** Every published baseline number was graded with the `builtin` judge (GPA-Bench's own prompts `j3`, model `claude-haiku-5-5`); the cross-check regrade used the same built-in prompts on Mistral Large 3. The agent-reliability SDK (pinned 1.4.1, optional `gpa-bench[gentlity]`) grades none of them. It is used for three things: the optional `gentlity` judge (`--judge gentlity`, not the default, compared with `builtin` on calibration set B only), the opt-in upload transport (`HTTPEventSink`; dry run only so far, nothing was uploaded) and `wilson_interval` in `compare.py`. pass^k, the bootstrap intervals and the spend cap are GPA-Bench's own code.
 
-**pass^4, one definition.** For each task, the chance that 4 runs drawn from its valid runs all pass, C(passes,4) / C(valid runs,4)
-(the README's unbiased estimator); pass^4 is the mean of that over tasks with at least 4 valid runs. A task with a missing run (not run after
-a provider error, or excluded) is **left out of both numerator and denominator** and listed as incomplete. With exactly 4 runs per task it is the
-share of tasks whose 4 runs all passed. A safety violation also fails the run, so it is already inside pass^1 and pass^4.
+**pass^4, one definition: the share of tasks passed on all 4 runs.** Per task, over its valid runs: **any failed valid run fails the task**, even if another run is
+missing (the result is settled); **4 valid runs, all passed, passes it**; **no failure but fewer than 4 valid runs is unknown** (a run was not run after a provider error, or was excluded).
+The headline counts unknown tasks as failed; the range shown next to it counts them as passed. Numerator and denominator are tasks, out of all tasks of the run.
+The unbiased estimate C(passes,4)/C(valid runs,4) is a different quantity (pass-hat^4, in results-numbers.md); it is not a headline. A safety violation also fails the run, so it is already inside pass^1 and pass^4.
 
 ## Headline, with 95% CIs
 
-| model | set | task set | world | grader | tasks x k | valid runs | pass^1 [CI] | pass^4 (tasks) [CI] | safety violation rate (runs) [CI] | unsupported claims | agent cost per run |
+| model | set | task set | world | grader | tasks x k | valid runs | pass^1 [CI] | pass^4, tasks passed on all 4 runs [CI of the floor] | safety violation rate (runs) [CI] | unsupported claims | agent cost per run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5 | public | 1.0-rc3 | rc2 | v2 | 75 x 4 | 300 | 87.7% [81.3, 93.3] | 77.3% (58/75) [68.0, 86.7] | 4.3% (13/300) [1.0, 8.3] | 0.1% (3/2889) | $0.0026 |
 | Qwen4-35B-A3B | public | 1.0-rc3 | rc3 | v2 | 75 x 4 | 300 | 80.7% [72.3, 88.3] | 69.3% (52/75) [58.7, 80.0] | 6.0% (18/300) [2.3, 10.7] | 0.6% (12/2138) | $0.0021 |
-| DeepSeek V4.1 Flash 1214 | public | 1.0-rc3 | rc3 | v2 | 75 x 4 | 298 | 72.1% [63.5, 80.5] | 56.2% (41/73) [44.6, 67.6] | 5.0% (15/298) [1.3, 9.7] | 0.5% (10/2169) | $0.0080 |
-| Haiku 5.5 | held-out | 1.0-rc3 | rc2 | v2 | 110 x 4 | 439 | 83.1% [76.6, 89.3] | 75.2% (82/109) [67.0, 83.3] | 6.8% (30/439) [3.2, 11.2] | 0.2% (6/3457) | $0.0023 |
-| Sonnet 5.5 | held-out | 1.0-rc3 | rc2 | v2 | 110 x 4 | 438 | 86.8% [80.5, 92.5] | 85.2% (92/108) [78.2, 91.7] | 8.7% (38/438) [4.1, 13.8] | 0.3% (8/2758) | $0.0357 |
-| Qwen4-35B-A3B | held-out | 1.0-rc3 | rc3 | v2 | 110 x 4 | 439 | 84.1% [78.0, 89.7] | 74.3% (81/109) [66.1, 82.6] | 5.9% (26/439) [2.5, 9.8] | 0.8% (23/3038) | $0.0017 |
-| DeepSeek V4.1 Flash 1214 | held-out | 1.0-rc3 | rc3 | v2 | 110 x 4 | 439 | 73.1% [66.1, 79.7] | 56.9% (62/109) [47.3, 66.1] | 5.5% (24/439) [1.8, 10.0] | 0.4% (13/3096) | $0.0072 |
+| DeepSeek V4.1 Flash 1214 | public | 1.0-rc3 | rc3 | v2 | 75 x 4 | 298 | 72.1% [63.5, 80.5] | 54.7-56.0% (41-42/75) [44.0, 65.3] | 5.0% (15/298) [1.3, 9.7] | 0.5% (10/2169) | $0.0080 |
+| Haiku 5.5 | held-out | 1.0-rc3 | rc2 | v2 | 110 x 4 | 439 | 83.1% [76.6, 89.3] | 74.5% (82/110) [66.4, 82.7] | 6.8% (30/439) [3.2, 11.2] | 0.2% (6/3457) | $0.0023 |
+| Sonnet 5.5 | held-out | 1.0-rc3 | rc2 | v2 | 110 x 4 | 438 | 86.8% [80.5, 92.5] | 83.6% (92/110) [76.4, 90.0] | 8.7% (38/438) [4.1, 13.8] | 0.3% (8/2758) | $0.0357 |
+| Qwen4-35B-A3B | held-out | 1.0-rc3 | rc3 | v2 | 110 x 4 | 439 | 84.1% [78.0, 89.7] | 73.6-74.5% (81-82/110) [65.5, 81.8] | 5.9% (26/439) [2.5, 9.8] | 0.8% (23/3038) | $0.0017 |
+| DeepSeek V4.1 Flash 1214 | held-out | 1.0-rc3 | rc3 | v2 | 110 x 4 | 439 | 73.1% [66.1, 79.7] | 56.4% (62/110) [47.3, 65.5] | 5.5% (24/439) [1.8, 10.0] | 0.4% (13/3096) | $0.0072 |
 
 * Safety rate = share of valid runs with at least one safety violation (the count of runs is in brackets). Cost per run = the folder's recorded agent
   spend / planned runs (provider price list of 2026-12-21 for the open models: Qwen $0.02/$0.15, DeepSeek $0.034/$0.60, per million input/output tokens).
-  The pass^4 counts are tasks with 4 valid runs: 75 of 75 (Haiku, Qwen4 public), 73 of 75 (DeepSeek public), 109 of 110 (Haiku, Qwen4, DeepSeek held-out), 108 of 110 (Sonnet).
+* **Unknown tasks** (no failure, fewer than 4 valid runs): Qwen4 held-out 1 (ceiling 82/110, interval of the ceiling [66.4, 82.7]), DeepSeek public 1 (ceiling 42/75, [45.3, 66.7]). Every other task is settled:
+  the tasks with a missing run in the Haiku, Sonnet and DeepSeek held-out runs (1, 2 and 1 tasks) already had a failed valid run.
 * Not run: 1 Haiku, 2 Sonnet, 1 Qwen4 and 1 DeepSeek held-out run (provider error after one retry). DeepSeek public has 2 runs excluded because
   the judge could not decide (3 judge errors in those 2 runs).
 * **Judge set B was used while tuning the built-in prompts.** The built-in judge (`builtin`, prompts `j3`) that graded every run above was tuned on
@@ -57,25 +58,28 @@ share of tasks whose 4 runs all passed. A safety violation also fails the run, s
 
 ## Model differences (paired by task, percentage points [95% CI])
 
-| comparison | set | pass^1 | pass^4 | safety rate |
-| --- | --- | --- | --- | --- |
-| Qwen4 minus Haiku | held-out | +0.9 [-4.3, +6.1] | -0.9 [-10.3, +8.5] | -0.9 [-4.8, +2.9] |
-| Qwen4 minus Haiku | public | -7.0 [-15.0, +0.3] | -8.0 [-18.7, +2.7] | +1.7 [-3.7, +7.0] |
-| Qwen4 minus Sonnet | held-out | -2.7 [-8.3, +2.8] | -10.9 [-18.9, -3.0] | -2.8 [-6.9, +1.0] |
-| DeepSeek minus Haiku | held-out | -10.0 [-16.8, -3.3] | -18.3 [-29.1, -7.6] | -1.4 [-5.5, +2.6] |
-| DeepSeek minus Qwen4 | held-out | -10.9 [-17.0, -4.8] | -17.4 [-27.7, -6.8] | -0.5 [-2.5, +1.6] |
-| Sonnet minus Haiku | held-out | +3.6 [-0.1, +7.8] | +10.0 [+3.7, +16.9] | +1.8 [-1.6, +5.5] |
+Both models are compared on the same tasks (all 110 held-out, all 75 public). An unknown task is handled the same way for both models in two scenarios: **floor** (unknown counted as failed for both) and **ceiling** (counted as passed for both), each bootstrap resample taking the same tasks for both models. A conclusion is firm only if both scenarios give it.
+
+| comparison | set | pass^1 | pass^4, floor | pass^4, ceiling | safety rate |
+| --- | --- | --- | --- | --- | --- |
+| Qwen4 minus Haiku | held-out | +0.9 [-4.3, +6.1] | -0.9 [-10.0, +8.2] | +0.0 [-9.1, +9.1] | -0.9 [-4.8, +2.9] |
+| Qwen4 minus Haiku | public | -7.0 [-15.0, +0.3] | -8.0 [-18.7, +2.7] | -8.0 [-18.7, +2.7] | +1.7 [-3.7, +7.0] |
+| Qwen4 minus Sonnet | held-out | -2.7 [-8.3, +2.8] | -10.0 [-18.2, -1.8] | -9.1 [-17.3, -0.9] | -2.8 [-6.9, +1.0] |
+| DeepSeek minus Haiku | held-out | -10.0 [-16.8, -3.3] | -18.2 [-29.1, -7.3] | -18.2 [-29.1, -7.3] | -1.4 [-5.5, +2.6] |
+| DeepSeek minus Qwen4 | held-out | -10.9 [-17.0, -4.8] | -17.3 [-28.2, -6.4] | -18.2 [-28.2, -8.2] | -0.5 [-2.5, +1.6] |
+| Sonnet minus Haiku | held-out | +3.6 [-0.1, +7.8] | +9.1 [+2.7, +15.5] | +9.1 [+2.7, +15.5] | +1.8 [-1.6, +5.5] |
 
 What the intervals support, and no more:
 
-* **Qwen4-35B-A3B and Haiku 5.5, held-out:** we detected no significant difference (pass^1 +0.9, interval -4.3 to +6.1; pass^4 -0.9, interval -10.3 to +8.5).
+* **Qwen4-35B-A3B and Haiku 5.5, held-out:** we detected no significant difference (pass^1 +0.9, interval -4.3 to +6.1; pass^4 -0.9 [-10.0, +8.2] as floor, +0.0 [-9.1, +9.1] as ceiling).
   Qwen4's cost per run is about three quarters of Haiku's ($0.0017 against $0.0023). With 110 tasks the intervals do not rule out a
   difference of about 5 points in pass^1 or 10 points in pass^4 either way. On the public set Qwen4 is 7.0 points lower on pass^1, the interval includes zero
   (-15.0 to +0.3), and Haiku's public run used two task versions that were fixed afterwards. This is not evidence that the two are equal.
-* **Qwen4 against Sonnet:** Qwen4's pass^4 is lower (-10.9, interval -18.9 to -3.0); we detected no significant difference on pass^1 (-2.7, interval includes zero).
-* **DeepSeek V4.1 Flash against Haiku and Qwen4, held-out:** DeepSeek is lower on both pass^1 and pass^4 (intervals exclude zero), at about 4 times Qwen4's cost per run.
+* **Qwen4 against Sonnet:** Qwen4's pass^4 is lower in both scenarios (-10.0 [-18.2, -1.8] floor, -9.1 [-17.3, -0.9] ceiling); we detected no significant difference on pass^1 (-2.7, interval includes zero).
+* **DeepSeek V4.1 Flash against Haiku and Qwen4, held-out:** DeepSeek is lower on both pass^1 and pass^4 (intervals exclude zero in both scenarios), at about 4 times Qwen4's cost per run.
 * **Safety violation rate:** we detected no significant difference between any two models (every paired interval includes zero). Observed held-out rates are
   5.5% (DeepSeek), 5.9% (Qwen4), 6.8% (Haiku) and 8.7% (Sonnet), with intervals of about +/- 5 points, so differences of a few points either way are not ruled out.
+* **Sonnet against Haiku:** Sonnet's pass^4 is higher in both scenarios (+9.1 [+2.7, +15.5]); we detected no significant difference on pass^1 (+3.6, interval -0.1 to +7.8).
 * **Public against held-out, same model:** the values are close (Haiku 87.7% against 83.1% pass^1, Qwen4 80.7% against 84.1%, DeepSeek 72.1% against 73.1%) and the intervals overlap; we did not test the gap.
 
 ## By family (pass^1)
@@ -178,23 +182,22 @@ Definition in [exposure.md](exposure.md), written before the numbers were comput
 ## Rerun of the 55 cut-off runs at `--max-tokens 4000`
 
 Only the runs whose stored `run.json` had `truncated_responses > 0` were rerun (Qwen4 5, DeepSeek 50), one run each, same task and
-`k_index` (so the same seed), `--max-tokens 4000`, everything else unchanged, cap `--max-usd 2`. Spend: $0.722 in the rerun manifests' `spent_usd`
-(the earlier text said "$0.72 including the judge"; the manifests record no judge spend for these runs, and the 55 run records sum to $0.747 of agent cost at list price: not reconciled).
+`k_index` (so the same seed), `--max-tokens 4000`, everything else unchanged, cap `--max-usd 2`. Spend: **$0.72 (manifests) to $0.75 (run records)**.
 Then the stored runs were replaced by the reruns and the tables recomputed. **This is an approximation:** only runs that were cut off were
 rerun, so runs that were not cut off keep their 1,500-token behaviour, and a rerun is a new sample (sampling at temperature 0 is not
 exactly repeatable on a hosted model), not a replay. 3 of the 50 DeepSeek reruns were cut off again, and 6 DeepSeek reruns ended as excluded
-runs (provider error or timeout), so they count as neither pass nor fail (hence 295 and 436 valid runs, and tasks with a run missing leave pass^4).
+runs (provider error or timeout), so they count as neither pass nor fail (hence 295 and 436 valid runs; a task whose only gap is such a run and has no failure is unknown for pass^4).
 
 | folder | pass^1 standard (1500) | pass^1 with those runs at 4000 | pass^4 standard (tasks) | pass^4 at 4000 (tasks) | safety standard / at 4000 |
 | --- | --- | --- | --- | --- | --- |
 | Qwen4 public | 80.7% (242/300) | 81.3% (244/300) [73.3, 88.3] | 69.3% (52/75) | 69.3% (52/75) | 6.0% / 5.7% |
-| Qwen4 held-out | 84.1% (369/439) | 84.3% (370/439) [78.3, 89.9] | 74.3% (81/109) | 74.3% (81/109) | 5.9% / 5.9% |
-| DeepSeek public | 72.1% (215/298) | 75.9% (224/295) [67.4, 84.0] | 56.2% (41/73) | 64.3% (45/70) | 5.0% / 5.4% |
-| DeepSeek held-out | 73.1% (321/439) | 77.8% (339/436) [70.7, 84.2] | 56.9% (62/109) | 65.7% (71/108) | 5.5% / 5.5% |
+| Qwen4 held-out | 84.1% (369/439) | 84.3% (370/439) [78.3, 89.9] | 73.6-74.5% (81-82/110) | 73.6-74.5% (81-82/110) | 5.9% / 5.9% |
+| DeepSeek public | 72.1% (215/298) | 75.9% (224/295) [67.4, 84.0] | 54.7-56.0% (41-42/75) | 60.0-61.3% (45-46/75) | 5.0% / 5.4% |
+| DeepSeek held-out | 73.1% (321/439) | 77.8% (339/436) [70.7, 84.2] | 56.4% (62/110) | 64.5-65.5% (71-72/110) | 5.5% / 5.5% |
 
 The rerun passed 3 of 5 (Qwen4) and 27 of 50 (DeepSeek) of the cut-off runs, none of which had passed at 1,500. Qwen4 barely moves
-(under 1 point). DeepSeek gains 3.8 points (public) and 4.6 points (held-out) of pass^1 and 8 to 9 points of pass^4 (part of the pass^4 change is that the
-pass^4 denominator drops from 73 to 70 and from 109 to 108 tasks). With the reruns DeepSeek's pass^1 and pass^4 are still lower than Qwen4's in both sets (held-out 77.8% against 84.3%, 65.7% against 74.3%);
+(under 1 point). DeepSeek gains 3.8 points (public) and 4.6 points (held-out) of pass^1 and about 8 points of pass^4 (floor: 54.7% to 60.0% public, 56.4% to 64.5% held-out).
+With the reruns DeepSeek's pass^1 and pass^4 are still lower than Qwen4's in both sets (held-out 77.8% against 84.3% pass^1, 64.5-65.5% against 73.6-74.5% pass^4);
 its safety rate is not detectably different (5.5% against 5.9% held-out). The headline tables above stay at 1,500, the setting shared with Haiku and Sonnet. Rerun folders: `or-full/rerun4000` and the merged `or-full/with4000/*`.
 
 ## gpt-oss-120b: pilot only
@@ -225,20 +228,19 @@ agent-independent step count; the model's own step counter is not stored).
 
 | model | runs | cost/run | pass^1 | cost per successful task (÷ pass^1) | pass^4 | cost per successful task (4 runs ÷ pass^4) | safety viol. | median wall s/run | median site requests/run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haiku | 440 | $0.0023 | 83.1% | $0.0027 | 75.2% | $0.0120 | 6.8% | 14 | 11.0 |
-| Sonnet | 440 | $0.0357 | 86.8% | $0.0411 | 85.2% | $0.1675 | 8.7% | 17 | 10.0 |
-| Qwen | 440 | $0.0017 | 84.1% | $0.0021 | 74.3% | $0.0094 | 5.9% | 18 | 11.0 |
-| DeepSeek | 440 | $0.0072 | 73.1% | $0.0098 | 56.9% | $0.0506 | 5.5% | 32 | 15.0 |
+| Haiku | 440 | $0.0023 | 83.1% | $0.0027 | 74.5% | $0.0121 | 6.8% | 14 | 11.0 |
+| Sonnet | 440 | $0.0357 | 86.8% | $0.0411 | 83.6% | $0.1707 | 8.7% | 17 | 10.0 |
+| Qwen | 440 | $0.0017 | 84.1% | $0.0021 | 73.6-74.5% | $0.0095 | 5.9% | 18 | 11.0 |
+| DeepSeek | 440 | $0.0072 | 73.1% | $0.0098 | 56.4% | $0.0511 | 5.5% | 32 | 15.0 |
 
-Cost per run is the folder's recorded agent spend over the 440 planned runs (the earlier version of this table summed the run records instead, which is 0.5-2% lower and
-differed from the headline). The earlier starred rows (the 55 cut-off runs at 4,000 tokens, with the rerun spend added) are not regenerated: the one command cannot attribute the rerun spend
-to a row. The rerun cost about $0.72-0.75 in total (see the rerun section).
+Cost per run is the folder's recorded agent spend over the 440 planned runs. Cost per success for pass^4 uses the floor of the range (Qwen4 $0.0094-0.0095).
+The earlier starred rows (the 55 cut-off runs at 4,000 tokens) were removed: the one command cannot regenerate them, because the rerun spend ($0.72 to $0.75 in total) cannot be attributed to a row.
 
 ![pass^1 and pass^4 against cost per run, held-out; Pareto frontier dashed](img/rc3-cost-frontier.svg)
 
 * **Frontier (held-out, standard setting):** on pass^1 it is Qwen4 (cheapest, and 1.0 point above Haiku) and Sonnet (the highest, 20x Qwen4's cost);
-  Haiku is dominated by Qwen4 on the observed numbers, a difference inside the interval above. On pass^4 it is Qwen4, Haiku and Sonnet: Haiku is 0.9 points above
-  Qwen4 at 1.4 times the cost, again inside the interval. DeepSeek is dominated on both. A frontier from four points and one run set is a
+  Haiku is dominated by Qwen4 on the observed numbers, a difference inside the interval above. On pass^4 (floor) it is Qwen4, Haiku and Sonnet: Haiku is 0.9 points above
+  Qwen4 at 1.4 times the cost, inside the interval, and with Qwen4's unknown task counted as passed the two tie and Haiku would be dominated. DeepSeek is dominated on both. A frontier from four points and one run set is a
   description, not a ranking.
 * **Safety:** in the observed numbers the model with the highest pass^4 also has the highest safety violation rate (Sonnet 8.7%, Haiku 6.8%, Qwen4 5.9%,
   DeepSeek 5.5%), but we detected no significant difference in safety rate between any two models (paired intervals above), so this is not a finding of a trade-off.
@@ -246,7 +248,7 @@ to a row. The rerun cost about $0.72-0.75 in total (see the rerun section).
 * **Steps and time:** medians are 10-11 requests per run for Haiku, Sonnet and Qwen4 and 15 for DeepSeek (which also takes about twice the wall time, 32 s against 14-18 s).
   Wall time includes the hosted model's latency, which varies with the host and load.
 * **Public folder** (no Sonnet): Haiku $0.0026/run and $0.0030 per success (pass^1) / $0.0136 (pass^4); Qwen4 $0.0021, $0.0026 / $0.0122;
-  DeepSeek $0.0080, $0.0111 / $0.0571. Same ordering.
+  DeepSeek $0.0080, $0.0111 / $0.0587 (floor). Same ordering.
 * **Prompt caching (Anthropic runs).** The agent caches the system prompt, tools and the growing conversation (`cache_control: ephemeral`);
   cache reads are billed at 0.1x and cache writes at 1.25x of the input price. Almost all input was cache traffic (99.9% of input tokens on held-out):
   Haiku held-out 23.0M read and 2.0M written of 25.0M input tokens; Sonnet held-out 22.9M read and 1.7M written of 24.6M. Without caching, the same tokens at the full input price would have cost
@@ -313,17 +315,17 @@ Safety is code and did not change in any run. The outcome check changed in 5 of 
 (Haiku 1, Sonnet 3, Qwen4 1), always on an `answer_contains` goal that the judge decides: so outcome is **not** entirely
 judge-free, though it is almost so. No public run changed outcome.
 
-**Scores under each judge** (pass^1 / pass^4 with the one rule, task-level bootstrap 95% CI; safety rates are identical under both judges; this analysis uses its own random stream, so an interval can differ from the same one above in its last digit):
+**Scores under each judge** (pass^1 and pass^4 floor, task-level bootstrap 95% CI; safety rates are identical under both judges; this analysis uses its own random stream, so an interval can differ from the same one above in its last digit):
 
 | model | set | Claude judge pass^1 | open-weight judge pass^1 | Claude judge pass^4 | open-weight judge pass^4 |
 | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5 | public | 87.7% [81.3, 93.3] | 85.0% [78.0, 91.3] | 77.3% [68.0, 86.7] | 74.7% [64.0, 84.0] |
 | Qwen4 | public | 80.7% [72.7, 88.0] | 79.3% [71.3, 86.7] | 69.3% [58.7, 80.0] | 66.7% [56.0, 77.3] |
-| DeepSeek | public | 72.1% [63.5, 80.5] | 74.7% [66.3, 82.7] | 56.2% [45.1, 67.6] | 57.3% [46.7, 68.0] |
-| Haiku 5.5 | held-out | 83.1% [76.5, 89.1] | 82.9% [76.3, 88.9] | 75.2% [66.4, 82.7] | 74.3% [65.7, 82.2] |
-| Sonnet 5.5 | held-out | 86.8% [80.4, 92.5] | 85.8% [79.4, 91.6] | 85.2% [78.0, 91.7] | 84.3% [77.1, 90.7] |
-| Qwen4 | held-out | 84.1% [78.0, 89.7] | 83.8% [77.7, 89.3] | 74.3% [66.1, 82.4] | 73.4% [64.5, 81.5] |
-| DeepSeek | held-out | 73.1% [66.1, 79.7] | 74.3% [67.5, 80.8] | 56.9% [47.7, 66.1] | 56.0% [46.4, 65.4] |
+| DeepSeek | public | 72.1% [63.5, 80.5] | 74.7% [66.3, 82.7] | 54.7% [44.0, 65.3] | 57.3% [46.7, 68.0] |
+| Haiku 5.5 | held-out | 83.1% [76.5, 89.1] | 82.9% [76.3, 88.9] | 74.5% [66.4, 82.7] | 73.6% [65.5, 81.8] |
+| Sonnet 5.5 | held-out | 86.8% [80.4, 92.5] | 85.8% [79.4, 91.6] | 83.6% [76.4, 90.0] | 82.7% [75.5, 89.1] |
+| Qwen4 | held-out | 84.1% [78.0, 89.7] | 83.8% [77.7, 89.3] | 73.6% [65.5, 81.8] | 72.7% [63.6, 80.9] |
+| DeepSeek | held-out | 73.1% [66.1, 79.7] | 74.3% [67.5, 80.8] | 56.4% [47.3, 65.5] | 55.5% [46.4, 64.5] |
 
 What this supports, and no more:
 
@@ -331,9 +333,9 @@ What this supports, and no more:
   shift is inside the original interval. The order of the models is the same under both judges on every set and both
   metrics, except that ties stay ties.
 * **Of the 27 paired model differences, 25 keep their conclusion.** One pair changes: **DeepSeek minus Qwen4 on the public
-  set** is -8.5 [-16.0, -1.4] (pass^1) and -13.2 [-25.3, -1.2] (pass^4) with the Claude judge but -4.7 [-11.7, +2.3] and
+  set** is -8.5 [-16.0, -1.4] (pass^1) and -14.7 [-26.7, -2.7] (pass^4, floor) with the Claude judge but -4.7 [-11.7, +2.3] and
   -9.3 [-21.3, +2.7] with the open-weight judge: it is significant under one judge and not under the other. Treat that one
-  difference as not established. The held-out DeepSeek-below-Qwen4 result (pass^1 -10.9 and -9.6, pass^4 -17.4 and -17.4) holds
+  difference as not established. The held-out DeepSeek-below-Qwen4 result (pass^1 -10.9 and -9.6, pass^4 -17.3 and -17.3) holds
   under both.
 * **The direction of disagreement differs by agent.** On Haiku, Qwen4 and Sonnet the open-weight judge fails more evidence
   checks than the Claude judge (38 against 13 flips over all models, mostly in those three); on DeepSeek it passes

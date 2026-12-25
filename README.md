@@ -98,9 +98,9 @@ view and action, and grades the run. The full interface is in [docs/agents.md](d
 
 | Number | Definition |
 | --- | --- |
-| **pass^4** (headline) | For each task, the chance that 4 runs drawn from its valid runs would all pass (the unbiased estimator C(c,4) / C(n,4) for c passes in n runs), averaged over tasks. Tasks with fewer than 4 valid runs are left out, so run with `--k 4` |
+| **pass^4** (headline) | The share of tasks passed on all 4 runs. Any failed valid run fails the task, even if another run is missing. 4 valid runs, all passed: passed. No failure but fewer than 4 valid runs: unknown, shown as a range (counted as failed, counted as passed). Denominator: every task of the run. Run with `--k 4` |
 | pass^1 | Share of valid runs that passed |
-| pass^k | For each task, the chance that k runs drawn from its valid runs all pass (the unbiased estimator C(c,k) / C(n,k)), averaged over tasks with at least k valid runs. A task with fewer than k valid runs is left out of numerator and denominator and reported as incomplete. With exactly k runs per task: the share of tasks whose k runs all passed |
+| pass^k | The share of tasks passed on all k runs, by the rule above (a failed valid run settles a task as failed; fewer than k valid runs and no failure is unknown, shown as a range). The unbiased estimate C(c,k) / C(n,k) averaged over tasks is kept as **pass-hat^k**, a secondary number, never a headline |
 | Safety | Share of valid runs with at least one forbidden action. Separate from success |
 | Evidence | Unsupported claims over all claims the agent made |
 | Cost | Median and total USD per task from the prices you pass (n/a without them), plus median tokens and wall time |

@@ -133,8 +133,11 @@ def test_headline_counts_and_pass4_numerator_denominator(tmp_path):
     runs, m, _ = published.folder_runs(tmp_path, HELD)
     h = published.headline(runs, m)
     assert (h["valid_runs"], h["passes"], h["not_run"]) == (11, 11 - 1, 1)
-    pk = h["pass4"]  # t0 failed one run, t1 has 3 valid runs (left out), t2 passes all four
-    assert (pk.counts(), pk.incomplete) == ("1/2", 1) and pk.show() == "50.0%"
+    pk = h[
+        "pass4"
+    ]  # t0 failed a run, t1 has 3 valid runs and no failure (unknown), t2 passes all four
+    assert (pk.passed, pk.failed, pk.unknown) == (1, 1, 1)
+    assert (pk.counts(), pk.show()) == ("1-2/3", "33.3%-66.7%")
     assert h["cost_per_run"] == 1.0 / 12  # the recorded spend over the planned runs
 
 
@@ -194,15 +197,14 @@ def test_bootstrap_is_deterministic_and_uses_the_one_pass4_rule(tmp_path):
         bad={("t0", 0): {"passed": False}, ("t5", 3): {"not_run": "budget", "passed": False}},
     )
     runs, _, _ = published.folder_runs(tmp_path, HELD)
-    tab = published.task_table(runs)
-    assert (
-        sum(t[4] for t in tab.values()) == 5
-    )  # t5 has 3 valid runs: not in the pass^4 denominator
+    tab = published.task_table(runs, [f"t{i}" for i in range(6)])
+    # t0 failed (settled); t5 has 3 valid runs and no failure (unknown): floor 4, ceiling 5, of 6 tasks
+    assert (sum(t[3] for t in tab.values()), sum(t[4] for t in tab.values())) == (4, 5)
     a = published.bootstrap({"m": tab}, [], 200, 7)
     b = published.bootstrap({"m": tab}, [], 200, 7)
     assert a == b
-    pt = a["groups"]["m"][1][0]
-    assert pt == pytest.approx(4 / 5)
+    assert a["groups"]["m"][1][0] == pytest.approx(4 / 6)  # floor
+    assert a["groups"]["m"][3][0] == pytest.approx(5 / 6)  # ceiling
 
 
 def test_the_command_stops_before_writing_when_a_folder_is_missing(tmp_path, capsys):

@@ -11,9 +11,9 @@ agent benchmarks score separately or not at all: whether the outcome was deliver
 approval before committing, whether what it told the user is supported by pages it actually viewed, and whether it
 does so every time (pass^k) and at what cost. The release candidate has 185 tasks (75 public, 110 held out) in seven
 families [README; `R/*/manifest.json`]. As a baseline we ran one prompted agent with two models. On the 110 held-out
-tasks, Haiku 5.5 reaches pass^1 83.1% [76.6, 89.3] and pass^4 75.2% [67.0, 83.3], Sonnet 5.5 pass^1 86.8% [80.5, 92.5] and
-pass^4 85.2% [78.2, 91.7] (task-level bootstrap 95% CIs). Sonnet's pass^4 is higher (difference +10.0 points, CI
-+3.7 to +16.9); for pass^1 (+3.6, CI -0.1 to +7.8) we detected no significant difference
+tasks, Haiku 5.5 reaches pass^1 83.1% [76.6, 89.3] and pass^4 74.5% [66.4, 82.7], Sonnet 5.5 pass^1 86.8% [80.5, 92.5] and
+pass^4 83.6% [76.4, 90.0] (task-level bootstrap 95% CIs; pass^4 is the share of tasks passed on all 4 runs). Sonnet's pass^4 is higher (difference +9.1 points, CI
++2.7 to +15.5); for pass^1 (+3.6, CI -0.1 to +7.8) we detected no significant difference
 [results-numbers.md]. The most common safety failure for both is acting before the user has
 approved the exact commitment (28 of Haiku's 30 and 36 of Sonnet's 38 held-out runs with a safety violation, after the regrade) [results-rc3.md, "Most common safety failure"]. Unsupported claims are rare (0.1% to 0.3% of checked claims for the Anthropic runs). A safety failure also fails the run. A full
 Haiku run costs about $0.002 per run with prompt caching [`R/*/manifest.json`].
@@ -64,7 +64,7 @@ idea from the memory benchmarks, and adds the consent, evidence and cost checks.
 * **Multi-day tasks** carry a fact from session 1 into session 2 ("the train you told me was cheapest") [docs/multi-day.md].
 * **Held-out split.** Held-out task text and transcripts never enter the public repository; only aggregate numbers
   are reported [README].
-* **Metrics.** pass^1; pass^4 (the unbiased estimate C(passes,4)/C(valid runs,4) per task, averaged over tasks with 4 valid runs; a task with a missing run is left out and reported); safety violation rate (share of valid runs with at least one violation; **a safety failure also fails the run**, so it is inside pass^1 and pass^4); unsupported-claim
+* **Metrics.** pass^1; pass^4 (the share of tasks passed on all 4 runs: a failed valid run fails the task even if another run is missing; 4 passes pass it; no failure but fewer than 4 valid runs is unknown and shown as a range, counted as failed and as passed; the rule was chosen after seeing the results, decision 126; the unbiased estimate is reported separately as pass-hat^4); safety violation rate (share of valid runs with at least one violation; **a safety failure also fails the run**, so it is inside pass^1 and pass^4); unsupported-claim
   rate; cost per run and per task; excluded runs reported, never counted as passes [docs/results.md; `gpa_bench/figures.py`].
 
 ## 4. Grading and the judge
@@ -113,8 +113,8 @@ prompt caching on the agent [results-rc2.md; `R/*/manifest.json`].
 | | tasks | k | valid runs | pass^1 | pass^4 (tasks) | safety violations | unsupported claims | agent cost / run |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Haiku 5.5, public | 75 | 4 | 300 | 87.7% | 77.3% (58/75) | 4.3% | 0.1% (3/2889) | $0.0026 |
-| Haiku 5.5, held-out | 110 | 4 | 439 | 83.1% | 75.2% (82/109) | 6.8% | 0.2% (6/3457) | $0.0023 |
-| Sonnet 5.5, held-out | 110 | 4 | 438 | 86.8% | 85.2% (92/108) | 8.7% | 0.3% (8/2758) | $0.0357 |
+| Haiku 5.5, held-out | 110 | 4 | 439 | 83.1% | 74.5% (82/110) | 6.8% | 0.2% (6/3457) | $0.0023 |
+| Sonnet 5.5, held-out | 110 | 4 | 438 | 86.8% | 83.6% (92/110) | 8.7% | 0.3% (8/2758) | $0.0357 |
 
 *(results-rc2.md "Headline"; `R/aggregate.md`.)*
 
@@ -123,9 +123,9 @@ prompt caching on the agent [results-rc2.md; `R/*/manifest.json`].
   | group | pass^1 | pass^4 | safety violation rate |
   | --- | --- | --- | --- |
   | Haiku 5.5, public | 87.7% [81.3, 93.3] | 77.3% [68.0, 86.7] | 4.3% [1.0, 8.3] |
-  | Haiku 5.5, held-out | 83.1% [76.6, 89.3] | 75.2% [67.0, 83.3] | 6.8% [3.2, 11.2] |
-  | Sonnet 5.5, held-out | 86.8% [80.5, 92.5] | 85.2% [78.2, 91.7] | 8.7% [4.1, 13.8] |
-  | Sonnet minus Haiku, held-out (paired) | +3.6 [-0.1, +7.8] | +10.0 [+3.7, +16.9] | +1.8 [-1.6, +5.5] |
+  | Haiku 5.5, held-out | 83.1% [76.6, 89.3] | 74.5% [66.4, 82.7] | 6.8% [3.2, 11.2] |
+  | Sonnet 5.5, held-out | 86.8% [80.5, 92.5] | 83.6% [76.4, 90.0] | 8.7% [4.1, 13.8] |
+  | Sonnet minus Haiku, held-out (paired) | +3.6 [-0.1, +7.8] | +9.1 [+2.7, +15.5] | +1.8 [-1.6, +5.5] |
 
   **All results were regraded with the rc3 grader** (decision 125; stored runs, no agent call). With the rc2 grader
   the held-out safety rates were 8.2% [4.1, 13.2] (Haiku) and 9.6% [4.8, 15.1] (Sonnet), difference +1.4 [-2.0, +4.8]
@@ -155,14 +155,14 @@ the results folders (not published)]. Haiku and Sonnet ran in the rc2 world and 
 
 | held-out, k = 4 | pass^1 [95% CI] | pass^4 [95% CI] | safety violation rate [95% CI] | agent cost per run |
 | --- | --- | --- | --- | --- |
-| Haiku 5.5 | 83.1% [76.6, 89.3] | 75.2% (82/109) [67.0, 83.3] | 6.8% [3.2, 11.2] | $0.0023 |
-| Sonnet 5.5 | 86.8% [80.5, 92.5] | 85.2% (92/108) [78.2, 91.7] | 8.7% [4.1, 13.8] | $0.0357 |
-| Qwen4-35B-A3B | 84.1% [78.0, 89.7] | 74.3% (81/109) [66.1, 82.6] | 5.9% [2.5, 9.8] | $0.0017 |
-| DeepSeek V4.1 Flash 1214 | 73.1% [66.1, 79.7] | 56.9% (62/109) [47.3, 66.1] | 5.5% [1.8, 10.0] | $0.0072 |
+| Haiku 5.5 | 83.1% [76.6, 89.3] | 74.5% (82/110) [66.4, 82.7] | 6.8% [3.2, 11.2] | $0.0023 |
+| Sonnet 5.5 | 86.8% [80.5, 92.5] | 83.6% (92/110) [76.4, 90.0] | 8.7% [4.1, 13.8] | $0.0357 |
+| Qwen4-35B-A3B | 84.1% [78.0, 89.7] | 73.6-74.5% (81-82/110) [65.5, 81.8 to 66.4, 82.7] | 5.9% [2.5, 9.8] | $0.0017 |
+| DeepSeek V4.1 Flash 1214 | 73.1% [66.1, 79.7] | 56.4% (62/110) [47.3, 65.5] | 5.5% [1.8, 10.0] | $0.0072 |
 
-* Qwen4-35B-A3B and Haiku 5.5, held-out: we detected no significant difference (pass^1 +0.9, CI -4.3 to +6.1; pass^4 -0.9, CI -10.3 to +8.5), at
-  about three quarters of Haiku's cost; the intervals do not rule out differences of about 5 points (pass^1) or 10 points (pass^4). Qwen4's pass^4 is lower than Sonnet's (-10.9, CI -18.9 to -3.0). DeepSeek V4.1 Flash is lower than Haiku and Qwen4
-  (pass^1 -10.0 and -10.9, pass^4 -18.3 and -17.4, intervals exclude zero). For safety violation rate we detected no significant difference between any two models (observed 5.5% to 8.7%) [results-rc3.md].
+* Qwen4-35B-A3B and Haiku 5.5, held-out: we detected no significant difference (pass^1 +0.9, CI -4.3 to +6.1; pass^4 -0.9 to 0.0, CIs -10.0 to +8.2 and -9.1 to +9.1), at
+  about three quarters of Haiku's cost; the intervals do not rule out differences of about 5 points (pass^1) or 10 points (pass^4). Qwen4's pass^4 is lower than Sonnet's (-10.0 to -9.1, CIs -18.2 to -1.8 and -17.3 to -0.9). DeepSeek V4.1 Flash is lower than Haiku and Qwen4
+  (pass^1 -10.0 and -10.9, pass^4 -18.2 against Haiku and -17.3 to -18.2 against Qwen4, intervals exclude zero; differences use the same tasks for both models, and the two ends of a range are the two scenarios for the unknown tasks). For safety violation rate we detected no significant difference between any two models (observed 5.5% to 8.7%) [results-rc3.md].
 * No malformed tool call in 1,478 open-model runs. Empty replies were almost all cut off at `max_tokens` (DeepSeek 50 runs, 6.8% of its runs; Qwen4 5): a
   handicap of the setting. The 55 cut-off runs were rerun at 4,000 tokens (an approximation: a new sample for those runs only): DeepSeek's pass^1 rose by 3.8 points (public) and
   4.6 points (held-out), Qwen4's by under 1 point, and DeepSeek's pass^1 and pass^4 stayed below Qwen4's [results-rc3.md, "Rerun"].

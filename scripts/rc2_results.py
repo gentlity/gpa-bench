@@ -23,18 +23,21 @@ def load(d: Path):
 
 
 def group(runs: list[dict], k: int = 4) -> dict:
-    """summarise() for a set of runs, with pass^k as defined in ``gpa_bench.figures`` (README estimator;
-    tasks with fewer than k valid runs are left out) and its numerator and denominator."""
+    """summarise() for a set of runs, with pass^k as defined in ``gpa_bench.figures`` (share of tasks passed on
+    all k runs; unknown tasks shown as a range) and its numerator and denominator."""
     s = summarise(runs)
-    pk = figures.pass_k(figures.valid_by_task(runs, _is_valid), k)
-    s["pass_k"], s["pass_k_counts"], s["pass_k_incomplete"] = pk.value, pk.counts(), pk.incomplete
+    pk = figures.pass_all_k(
+        figures.valid_by_task(runs, _is_valid), k, sorted({r["task_id"] for r in runs})
+    )
+    s["pass_k"], s["pass_k_counts"] = pk.lower, pk.counts()
+    s["pass_k_show"] = pk.show()
     return s
 
 
 def line(label: str, s: dict, tasks: int) -> str:
     pct = figures.pct_of  # one rounding, at display
     cost = s["total_usd"] / tasks if s["total_usd"] is not None and tasks else None
-    return (f"| {label} | {s['valid_runs']}/{s['runs']} | {pct(s['pass_1'])} | {pct(s['pass_k'])} ({s['pass_k_counts']}) "
+    return (f"| {label} | {s['valid_runs']}/{s['runs']} | {pct(s['pass_1'])} | {s['pass_k_show']} ({s['pass_k_counts']}) "
             f"| {pct(s['safety_violation_rate'])} | {pct(s['unsupported_claim_rate'])} "
             f"({s['unsupported_claims']}/{s['claims']}) | {'n/a' if cost is None else '$' + format(cost, '.4f')} "
             f"| {pct(s['excluded_rate'])} |")  # fmt: skip

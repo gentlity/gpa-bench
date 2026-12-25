@@ -62,7 +62,7 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
     for row in ROWS:  # raises MissingResults before anything is written
         runs, manifest, d = published.folder_runs(root, row)
         data[row.key], manifests[row.key], folders[row.key] = runs, manifest, d
-        tables[row.key] = published.task_table(runs)
+        tables[row.key] = published.task_table(runs, sorted(manifest["tasks"]))
     boot = published.bootstrap(tables, DIFFS, n, seed)
     heads = {k: published.headline(data[k], manifests[k]) for k in data}
     out: list[str] = []
@@ -74,51 +74,59 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
         f"{n:,} resamples, seed {seed}, 95% percentile; they resample tasks only, not run-to-run variance.\n"
     )
     w(
-        "**pass^4 (one definition, everywhere).** For each task with at least 4 valid runs, the chance that 4 runs drawn from its "
-        "valid runs all pass: C(passes,4)/C(valid,4) (the README's unbiased estimator). A task with fewer than 4 valid runs "
-        "(a run was not run, or was excluded) is **left out of numerator and denominator** and listed as incomplete. "
-        "pass^4 = sum of those terms / number of tasks with 4 valid runs. With exactly 4 runs per task this is "
-        '"tasks whose 4 runs all passed" over "tasks".\n'
+        "**pass^4 (headline, one definition everywhere): the share of tasks passed on all 4 runs.** A task with a failed valid run "
+        "**failed**, even if another run is missing (the result is settled). A task with 4 valid runs, all passed, **passed**. A task with no "
+        "failure but fewer than 4 valid runs is **unknown**. The headline counts unknown tasks as failed (the floor) and the "
+        "range shown with it counts them as passed (the ceiling). Numerator and denominator are tasks, out of every task of the run. "
+        "The unbiased estimate C(passes,4)/C(valid,4) is a different quantity, called pass-hat^4 here and never used as a headline.\n"
     )
     w("## Headline\n")
     w(
-        "| row | task set | world | grader | judge prompt | tasks x k | valid runs | pass^1 (n/d) [CI] | pass^4 (n/d) [CI] | safety viol. runs (n/d) [CI] | unsupported claims (n/d) | agent cost per run |"
+        "| row | task set | world | grader | judge prompt | tasks x k | valid runs | pass^1 (n/d) [CI] | pass^4 floor-ceiling (tasks) [CI of the floor] | safety viol. runs (n/d) [CI] | unsupported claims (n/d) | agent cost per run |"
     )
     w("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in ROWS:
         h, m, g = heads[row.key], manifests[row.key], boot["groups"][row.key]
         pk = h["pass4"]
+        up = (
+            f" (ceiling [{f.pct_of(g[3][1])[:-1]}, {f.pct_of(g[3][2])[:-1]}])" if pk.unknown else ""
+        )
         w(f"| {NAME[row.key]} | {m['task_set']['release']} | {row.world} | v{m['grader_version']} | {m.get('judge_prompt_version', 'n/a')} "
           f"| {h['tasks']} x {h['k']} | {h['valid_runs']} of {h['planned_runs']} planned "
           f"| {f.pct(h['passes'], h['valid_runs'])} ({h['passes']}/{h['valid_runs']}) {ci_cell(g[0])[len(f.pct_of(g[0][0])):]} "
-          f"| {pk.show()} ({pk.counts()}) {ci_cell(g[1])[len(f.pct_of(g[1][0])):] if g[1][0] is not None else ''} "
+          f"| {pk.show()} ({pk.counts()}) {ci_cell(g[1])[len(f.pct_of(g[1][0])):]}{up} "
           f"| {f.pct(h['safety_runs'], h['valid_runs'])} ({h['safety_runs']}/{h['valid_runs']}) {ci_cell(g[2])[len(f.pct_of(g[2][0])):]} "
           f"| {f.pct(h['unsupported'], h['claims'])} ({h['unsupported']}/{h['claims']}) "
           f"| ${h['cost_per_run']:.4f} |")  # fmt: skip
+    w("\nCost per run = recorded agent spend / planned runs (judge excluded).\n")
+    w("## pass^4 under every rule\n")
     w(
-        "\nCost per run = agent spend / planned runs, at the list prices recorded for each run (judge excluded).\n"
+        "This rule was chosen **after** seeing the results (see CHANGELOG and decisions 126). Every row under each rule: "
+        '(1) the headline, floor-ceiling; (2) the rule the first published tables used, which averaged "all valid runs passed" over every task with a valid run '
+        "(equal to the ceiling); (3) the unbiased estimate pass-hat^4, which leaves tasks with fewer than 4 valid runs out."
     )
-    w("## pass^4: the rule matters only where a run is missing\n")
+    w("")
     w(
-        "| row | tasks with 4 valid runs | incomplete tasks (left out) | pass^4, README / headline rule | earlier rule (incomplete tasks counted, all valid runs passed) |"
+        "| row | tasks | passed | failed | unknown | headline floor-ceiling | first published rule (= ceiling) | unbiased pass-hat^4 (tasks scored) |"
     )
-    w("| --- | --- | --- | --- | --- |")
+    w("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in ROWS:
-        pk = heads[row.key]["pass4"]
-        lv = pk.lenient_value()
-        w(f"| {NAME[row.key]} | {pk.denominator} | {pk.incomplete} | {pk.show()} ({pk.counts()}) "
-          f"| {f.pct(lv.numerator, lv.denominator)} ({pk.numerator + pk.all_pass_among_incomplete}/{pk.denominator + pk.incomplete}) |")  # fmt: skip
-    w(
-        "\nThe README's unbiased estimator and the headline rule are the same function (`figures.pass_k`); the last column "
-        "is the rule the earlier tables used, shown only to say what changed.\n"
-    )
+        pk, hat = heads[row.key]["pass4"], heads[row.key]["pass_hat4"]
+        w(f"| {NAME[row.key]} | {pk.total} | {pk.passed} | {pk.failed} | {pk.unknown} | {pk.show()} ({pk.counts()}) "
+          f"| {f.pct(pk.passed + pk.unknown, pk.total)} ({pk.passed + pk.unknown}/{pk.total}) | {hat.show()} ({hat.denominator}) |")  # fmt: skip
+    w("")
     w("## Differences between models (B minus A, paired by task, percentage points [95% CI])\n")
-    w("| A | B | shared tasks | pass^1 | pass^4 | safety rate |")
-    w("| --- | --- | --- | --- | --- | --- |")
+    w(
+        "Both models are compared on the same tasks (those in both runs; here all of them). An unknown task is handled the same way for both models, in two "
+        "scenarios: **floor** (unknown counted as failed for both) and **ceiling** (unknown counted as passed for both); each bootstrap resample takes the same tasks for both models. "
+        "A conclusion is firm only if both scenarios agree.\n"
+    )
+    w("| A | B | shared tasks | pass^1 | pass^4, floor | pass^4, ceiling | safety rate |")
+    w("| --- | --- | --- | --- | --- | --- | --- |")
     for (a, b), v in boot["diffs"].items():
         w(
             f"| {NAME[a]} | {NAME[b]} | {v['shared_tasks']} | "
-            + " | ".join(diff_cell(c) for c in v["cells"])
+            + " | ".join(diff_cell(v["cells"][j]) for j in (0, 1, 3, 2))
             + " |"
         )
     w("")
@@ -172,7 +180,7 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
     for key, rel in RERUNS:
         runs4, man4, d4 = published.folder_runs(root, Row(key + "-4000", "", "", "rc3", rel))
         rr[key] = (runs4, man4)
-        rr_tables[key] = published.task_table(runs4)
+        rr_tables[key] = published.task_table(runs4, sorted(man4["tasks"]))
     rboot = published.bootstrap(rr_tables, [], n, seed)
     for key, _ in RERUNS:
         runs4, man4 = rr[key]
@@ -265,7 +273,7 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
         .strip()
         + "\n"
     )
-    js = {"cost": costs, "headline": {k: {**{x: y for x, y in h.items() if x != "pass4"}, "pass4": f"{h['pass4'].counts()}"} for k, h in heads.items()},
+    js = {"cost": costs, "headline": {k: {**{x: y for x, y in h.items() if x not in ("pass4", "pass_hat4")}, "pass4": f"{h['pass4'].counts()}"} for k, h in heads.items()},
           "rules": rules, "exposure": expo}  # fmt: skip
     return "\n".join(out).replace(")  [", ") [") + "\n", js
 

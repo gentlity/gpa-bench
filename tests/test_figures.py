@@ -42,39 +42,59 @@ def test_report_shows_the_rounded_once_value(tmp_path):
     assert figures.pct_of(rep["overall"]["pass_1"]) == "74.5%"
 
 
-def test_pass_k_is_one_rule_with_a_numerator_and_a_denominator():
-    pk = figures.pass_k({"a": [True] * 4, "b": [True, True, True, False], "c": [False] * 4}, 4)
-    assert (pk.numerator, pk.denominator, pk.incomplete) == (1, 3, 0)
-    assert pk.show() == "33.3%" and pk.counts() == "1/3"
+def test_all_four_passed_is_a_pass_and_only_that():
+    ak = figures.pass_all_k({"a": [True] * 4, "b": [True, True, True, False], "c": [False] * 4}, 4)
+    assert (ak.passed, ak.failed, ak.unknown) == (1, 2, 0)
+    assert ak.show() == "33.3%" and ak.counts() == "1/3" and ak.lower == ak.upper
 
 
-def test_a_task_with_a_missing_run_is_left_out_not_counted():
-    pk = figures.pass_k({"a": [True] * 4, "b": [True] * 3, "c": [True, False, True]}, 4)
-    assert (pk.numerator, pk.denominator, pk.incomplete) == (1, 1, 2)  # b and c have 3 valid runs
-    assert pk.show() == "100.0%"
-    # the earlier rule counted b as a pass and c as a fail: 2 of 3 = 66.7%
-    assert figures.pct(pk.lenient_value().numerator, pk.lenient_value().denominator) == "66.7%"
-    assert figures.pass_k({"a": [True] * 3}, 4).value is None  # nothing has 4 valid runs
+def test_a_missing_run_with_a_failure_is_settled_as_failed():
+    ak = figures.pass_all_k(
+        {"a": [True] * 4, "b": [True, False, True]}, 4
+    )  # b: 3 valid runs, one failed
+    assert figures.task_status([True, False, True]) == "failed"
+    assert (ak.passed, ak.failed, ak.unknown) == (1, 1, 0) and ak.show() == "50.0%"
 
 
-def test_the_readme_estimator_and_the_headline_rule_agree_when_every_task_has_k_runs():
-    tasks = {"a": [True] * 4, "b": [True, False, True, True], "c": [False, False, True, True]}
-    pk = figures.pass_k(tasks, 4)
-    assert pk.numerator == Fraction(1, 1)  # C(4,4)/C(4,4) for a, 0 for b and c
-    # with more than k runs the unbiased estimate is a fraction: 4 passes in 5 runs = C(4,4)/C(5,4)
-    assert figures.pass_k({"a": [True, True, True, False, True]}, 4).numerator == Fraction(1, 5)
+def test_a_missing_run_with_no_failure_is_unknown_and_shown_as_a_range():
+    ak = figures.pass_all_k({"a": [True] * 4, "b": [True] * 3, "c": [False] * 4}, 4)
+    assert figures.task_status([True] * 3) == "unknown"
+    assert (ak.passed, ak.failed, ak.unknown) == (1, 1, 1)
+    assert ak.lower == Fraction(1, 3) and ak.upper == Fraction(2, 3)
+    assert ak.show() == "33.3%-66.7%" and ak.counts() == "1-2/3"
+    # a task with no valid run at all is unknown too
+    assert figures.pass_all_k({"a": [True] * 4}, 4, ["a", "z"]).unknown == 1
 
 
-def test_overall_pass_k_reports_its_counts(tmp_path):
+def test_the_unbiased_estimate_is_a_different_thing_with_its_own_name():
+    u = figures.unbiased_pass_k(
+        {"a": [True] * 4, "b": [True, True, True, False, True], "c": [True] * 3}
+    )
+    assert (u.numerator, u.denominator, u.incomplete) == (
+        Fraction(6, 5),
+        2,
+        1,
+    )  # 1 + 1/5; c left out
+    assert figures.unbiased_pass_k({"a": [True] * 3}).value is None
+
+
+def test_overall_pass_k_reports_tasks_passed_failed_and_unknown(tmp_path):
     runs = [run("a", i) for i in range(2)] + [
         run("b", 0),
         run("b", 1, passed=False, fault="agent"),
         run("c", 0),
-    ]  # c has 1 run of 2
-    rep = build_report(write(tmp_path, runs, k=2))
+    ]
+    rep = build_report(write(tmp_path, runs, k=2))  # c has 1 run of 2 and no failure: unknown
     o = rep["overall"]
-    assert (o["pass_k_numerator"], o["pass_k_tasks"], o["pass_k_incomplete_tasks"]) == (1.0, 2, 1)
-    assert "1 of 2 tasks with 2 valid runs; 1 task(s) with fewer are left out" in format_report(rep)
+    assert (o["pass_k_passed"], o["pass_k_failed"], o["pass_k_unknown"], o["pass_k_tasks"]) == (
+        1,
+        1,
+        1,
+        3,
+    )
+    assert (o["pass_k"], o["pass_k_upper"]) == (1 / 3, 2 / 3)
+    text = format_report(rep)
+    assert "1 of 3 tasks passed; 1 failed; 1 unknown" in text and "as passed 67%" in text
 
 
 def test_pass_k_of_a_pass_all_folder_is_one_hundred_percent(tmp_path):

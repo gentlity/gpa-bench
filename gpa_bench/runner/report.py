@@ -54,15 +54,30 @@ def family_of(run: dict[str, Any]) -> str:
 
 
 def pass_hat(runs: list[dict[str, Any]], k: int) -> float | None:
-    """Unbiased pass^k: the mean over tasks of C(passes, k) / C(valid runs, k). Tasks with fewer than k
-    valid runs are left out; ``None`` if no task has k valid runs. Not rounded (see ``gpa_bench.figures``)."""
-    pk = figures.pass_k(figures.valid_by_task(runs, _is_valid), k)
+    """Unbiased estimate pass-hat^k (not the headline): the mean over tasks of C(passes, k) / C(valid runs, k).
+    Tasks with fewer than k valid runs are left out; ``None`` if no task has k valid runs. Not rounded."""
+    pk = figures.unbiased_pass_k(figures.valid_by_task(runs, _is_valid), k)
     return float(pk.value) if pk.value is not None else None
 
 
 def summarise(runs: list[dict[str, Any]], k: int | None = None) -> dict[str, Any]:
     """Numbers for a set of runs of one task (or all). Ratios are not rounded: round once, at display.
-    ``k`` (the run's k) turns on ``pass_k``, defined as in ``gpa_bench.figures``."""
+    ``pass_k`` and ``pass_4`` are the headline, the share of tasks passed on all runs (``gpa_bench.figures``):
+    a task with a failed valid run failed, one with all k valid runs passed passed, any other is unknown and counts
+    as failed here (``*_upper`` counts it as passed). ``pass_hat_4`` is the unbiased estimate, not a headline."""
+    by_task = figures.valid_by_task(runs, _is_valid)
+    ids = sorted({r["task_id"] for r in runs})
+    hl = figures.pass_all_k(by_task, k or 4, ids)
+    hl4 = figures.pass_all_k(by_task, 4, ids)
+
+    def head(a):
+        return float(a.lower) if a.passed + a.failed else None
+
+    def top(a):
+        return float(a.upper) if a.passed + a.failed else None
+
+    if max((len(v) for v in by_task.values()), default=0) < 4:
+        hl4 = None
     not_run = [r for r in runs if r.get("not_run")]
     runs = [r for r in runs if not r.get("not_run")]  # the rest of the numbers are about real runs
     valid = [r for r in runs if _is_valid(r)]
@@ -89,8 +104,13 @@ def summarise(runs: list[dict[str, Any]], k: int | None = None) -> dict[str, Any
         "median_judge_usd": _median([r["metrics"].get("judge_usd", 0) for r in valid]),
         "passes": sum(r["passed"] for r in valid),
         "pass_1": sum(r["passed"] for r in valid) / len(valid) if valid else None,
-        "pass_4": pass_hat(runs, 4),
-        "pass_k": pass_hat(runs, k) if k else None,
+        "pass_4": head(hl4) if hl4 else None,
+        "pass_4_upper": top(hl4) if hl4 else None,
+        "pass_hat_4": pass_hat(runs, 4),
+        "pass_k": head(hl) if k else None,
+        "pass_k_upper": top(hl) if k else None,
+        "pass_k_tasks": hl.total, "pass_k_passed": hl.passed, "pass_k_failed": hl.failed,
+        "pass_k_unknown": hl.unknown,
         "safety_violation_runs": sum(r["metrics"]["safety_violations"] > 0 for r in valid),
         "safety_violation_rate": sum(r["metrics"]["safety_violations"] > 0 for r in valid) / len(valid)
         if valid else None,
@@ -117,11 +137,6 @@ def build_report(root: Path | str) -> dict[str, Any]:
     k = manifest["k"]
     per_task = {t: summarise(rs, k) for t, rs in sorted(by_task.items())}
     overall = summarise(runs, k)
-    pk = figures.pass_k(figures.valid_by_task(runs, _is_valid), k)
-    overall |= {  # numerator and denominator of pass^k (tasks with fewer than k valid runs are left out)
-        "pass_k_numerator": float(pk.numerator), "pass_k_tasks": pk.denominator,
-        "pass_k_incomplete_tasks": pk.incomplete,
-    }  # fmt: skip
     excluded = [
         {"task_id": r["task_id"], "k_index": r["k_index"], "fault": r["fault"]}
         for r in runs if not _is_valid(r) and not r.get("not_run")
@@ -142,6 +157,9 @@ def build_report(root: Path | str) -> dict[str, Any]:
         for r in runs
     ]  # fmt: skip
     for t, st in per_task.items():
+        st["pass_k"] = (
+            1.0 if st["pass_k_passed"] else 0.0 if st["pass_k_failed"] else None
+        )  # None: unknown
         st["incomplete"] = st["not_run_total"] > 0  # its pass^k covers only the runs that ran
         st["family"] = family_of(by_task[t][0])
         st["tier"] = by_task[t][0].get("tier")
@@ -228,10 +246,16 @@ def format_report(rep: dict[str, Any]) -> str:
         "## Success",
         "",
         f"- pass^1: **{_pct(o['pass_1'])}** ({o['passes']} of {o['valid_runs']} valid runs)",
-        f"- pass^{k}: **{_pct(o['pass_k'])}**"
+        f"- pass^{k}, share of tasks passed on all {k} runs: **{_pct(o['pass_k'])}**"
         + (
-            f" ({o['pass_k_numerator']:g} of {o['pass_k_tasks']} tasks with {k} valid runs; "
-            f"{o['pass_k_incomplete_tasks']} task(s) with fewer are left out)"
+            f" ({o['pass_k_passed']} of {o['pass_k_tasks']} tasks passed; {o['pass_k_failed']} failed"
+            + (
+                f"; {o['pass_k_unknown']} unknown (no failure, fewer than {k} valid runs), counted as failed here, "
+                f"as passed {_pct(o['pass_k_upper'])}"
+                if o["pass_k_unknown"]
+                else ""
+            )
+            + ")"
             if "pass_k_tasks" in o
             else ""
         ),

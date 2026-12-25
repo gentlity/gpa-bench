@@ -12,7 +12,6 @@ import json
 import random
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -67,7 +66,8 @@ def headline(runs: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, 
     """Raw counts behind one row of the headline table."""
     valid = valid_runs(runs)
     by_task = figures.valid_by_task(runs, _is_valid)
-    pk = figures.pass_k(by_task, K)
+    pk = figures.pass_all_k(by_task, K, sorted(manifest["tasks"]))
+    hat = figures.unbiased_pass_k(by_task, K)
     claims = sum(r["metrics"]["claims"] for r in valid)
     bad = sum(r["metrics"]["unsupported_claims"] for r in valid)
     planned = len(manifest["tasks"]) * manifest["k"]
@@ -81,7 +81,7 @@ def headline(runs: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, 
         "runs": len([r for r in runs if not r.get("not_run")]),
         "not_run": len([r for r in runs if r.get("not_run")]), "valid_runs": len(valid),
         "passes": sum(bool(r["passed"]) for r in valid),
-        "pass4": pk, "safety_runs": sum(r["metrics"]["safety_violations"] > 0 for r in valid),
+        "pass4": pk, "pass_hat4": hat, "safety_runs": sum(r["metrics"]["safety_violations"] > 0 for r in valid),
         "claims": claims, "unsupported": bad, "usd": usd,
         "cost_per_run": usd / planned if planned else None,
         "judge_error_runs": sum(r.get("fault") == "judge" for r in runs),
@@ -92,30 +92,33 @@ def headline(runs: list[dict[str, Any]], manifest: dict[str, Any]) -> dict[str, 
 # -- bootstrap (task level) ---------------------------------------------------------------------
 
 
-def task_table(runs: list[dict[str, Any]]) -> dict[str, tuple[int, int, int, Fraction, int]]:
-    """Per task: (passes, valid runs, safety runs, pass^4 term, 1 if the task has 4 valid runs)."""
-    out: dict[str, list[Any]] = defaultdict(lambda: [0, 0, 0])
+def task_table(
+    runs: list[dict[str, Any]], tasks: list[str] | None = None
+) -> dict[str, tuple[int, int, int, int, int]]:
+    """Per task: (passes, valid runs, safety runs, headline floor, headline ceiling).
+
+    The floor counts an unknown task as failed, the ceiling as passed (``gpa_bench.figures``)."""
+    out: dict[str, list[int]] = {t: [0, 0, 0] for t in (tasks or [])}
+    flags: dict[str, list[bool]] = {t: [] for t in (tasks or [])}
     for r in valid_runs(runs):
-        t = out[r["task_id"]]
+        t = out.setdefault(r["task_id"], [0, 0, 0])
+        flags.setdefault(r["task_id"], [])
         t[0] += bool(r["passed"])
         t[1] += 1
         t[2] += r["metrics"]["safety_violations"] > 0
+        flags[r["task_id"]].append(bool(r["passed"]))
     res = {}
-    for tid, (p, n, s) in out.items():
-        from math import comb
-
-        has = n >= K
-        res[tid] = (p, n, s, Fraction(comb(p, K), comb(n, K)) if has else Fraction(0), int(has))
+    for tid, (p, n, sf) in out.items():
+        st = "unknown" if not flags[tid] else figures.task_status(flags[tid], K)
+        res[tid] = (p, n, sf, int(st == "passed"), int(st != "failed"))
     return res
 
 
-def _stats(tasks: list[tuple[int, int, int, Fraction, int]]) -> tuple[float, float | None, float]:
+def _stats(tasks: list[tuple[int, int, int, int, int]]) -> tuple[float, float, float, float]:
+    """pass^1, pass^4 floor, safety rate, pass^4 ceiling over a (re)sample of tasks."""
     n = sum(t[1] for t in tasks)
-    den4 = sum(t[4] for t in tasks)
-    p1 = sum(t[0] for t in tasks) / n
-    p4 = float(sum(t[3] for t in tasks)) / den4 if den4 else None
-    sf = sum(t[2] for t in tasks) / n
-    return p1, p4, sf
+    return (sum(t[0] for t in tasks) / n, sum(t[3] for t in tasks) / len(tasks),
+            sum(t[2] for t in tasks) / n, sum(t[4] for t in tasks) / len(tasks))  # fmt: skip
 
 
 def _ci(xs: list[float]) -> tuple[float, float]:
@@ -128,17 +131,17 @@ def bootstrap(
 ) -> dict[str, Any]:
     """Task-level bootstrap, 95% percentile intervals; resamples tasks, never runs.
 
-    One resample is drawn once per group (and once per pair, for the paired differences), in a fixed order,
-    so the same seed gives the same table."""
+    Statistics, in this order: pass^1, pass^4 floor (unknown tasks counted as failed), safety rate, pass^4 ceiling
+    (unknown counted as passed). A paired difference uses the same resampled tasks for both models, and the same
+    scenario for both: floor minus floor, ceiling minus ceiling. One resample is drawn once per group (and once per pair)
+    in a fixed order, so the same seed gives the same table."""
     rng = random.Random(seed)
     out: dict[str, Any] = {"n": n, "seed": seed, "groups": {}, "diffs": {}}
     for key, tab in tables.items():
         ids = sorted(tab)
         draws = [_stats([tab[rng.choice(ids)] for _ in ids]) for _ in range(n)]
         pt = _stats([tab[i] for i in ids])
-        out["groups"][key] = [
-            (pt[j], *_ci([d[j] for d in draws if d[j] is not None])) for j in range(3)
-        ]
+        out["groups"][key] = [(pt[j], *_ci([d[j] for d in draws])) for j in range(4)]
     for a, b in diffs:
         ids = sorted(set(tables[a]) & set(tables[b]))
         pa, pb = _stats([tables[a][i] for i in ids]), _stats([tables[b][i] for i in ids])
@@ -146,14 +149,10 @@ def bootstrap(
         for _ in range(n):
             s = [rng.choice(ids) for _ in ids]
             xa, xb = _stats([tables[a][i] for i in s]), _stats([tables[b][i] for i in s])
-            draws.append(
-                tuple(
-                    None if x is None or y is None else y - x for x, y in zip(xa, xb, strict=True)
-                )
-            )
+            draws.append(tuple(y - x for x, y in zip(xa, xb, strict=True)))
         cells = []
-        for j in range(3):
-            lo, hi = _ci([d[j] for d in draws if d[j] is not None])
+        for j in range(4):
+            lo, hi = _ci([d[j] for d in draws])
             cells.append((pb[j] - pa[j], lo, hi))
         out["diffs"][(a, b)] = {"shared_tasks": len(ids), "cells": cells}
     return out
@@ -277,7 +276,7 @@ def cost_stats(
 
     h = headline(runs, manifest)
     p1 = h["passes"] / h["valid_runs"]
-    pk = h["pass4"].value
+    pk = h["pass4"].lower
     steps = [x for p in sorted(folder.rglob("run.json")) if ".attempt-" not in p.parent.name
              if (x := site_requests(p.parent)) is not None]  # fmt: skip
     cost = h["cost_per_run"]

@@ -52,7 +52,7 @@
       "additionalProperties": false
     },
     "summary": {
-      "description": "Numbers for a set of runs. pass_1 is the mean pass rate over valid runs; pass_4 is the unbiased pass^4 (null unless some task has 4 valid runs); pass_k is pass^k for the k of the manifest. Safety is reported on its own and is never averaged into success. Runs failed by the simulated user or the environment are excluded, counted, and retried once.",
+      "description": "Numbers for a set of runs. pass_1 is the mean pass rate over valid runs; pass_4 is the share of tasks passed on all 4 runs, with tasks of unknown outcome counted as failed (null unless some task has 4 valid runs); pass_4_upper counts them as passed; pass_hat_4 is the unbiased estimate (secondary); pass_k is pass^k for the k of the manifest by the same rule. Safety is reported on its own and is never averaged into success. Runs failed by the simulated user or the environment are excluded, counted, and retried once.",
       "type": "object",
       "required": ["runs", "valid_runs", "excluded_runs", "passes", "pass_1", "pass_4", "pass_k",
                    "safety_violation_runs", "safety_violation_rate", "claims", "unsupported_claims",

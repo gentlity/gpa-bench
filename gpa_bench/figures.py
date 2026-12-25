@@ -6,12 +6,19 @@ Two rules live here so that every script and every report uses the same ones.
 mean of such fractions gives), rounded half up exactly once. Nothing is rounded before that: 82/110 is
 74.545...%, shown as 74.5%, never 74.55% -> 74.6%.
 
-**pass^k.** For one task with ``n`` valid runs of which ``c`` passed, the unbiased estimate that ``k``
-runs drawn from them would all pass is ``C(c, k) / C(n, k)``. A task with fewer than ``k`` valid runs
-(a run was not run, or was excluded and not counted) is **left out of both the numerator and the
-denominator**; it is reported as incomplete next to the figure. pass^k is the sum of those per-task
-estimates (the numerator) over the number of tasks that have at least ``k`` valid runs (the denominator).
-When every task has exactly ``k`` valid runs, this is "tasks whose runs all passed, out of tasks".
+**Headline: the share of tasks passed on all k runs** (pass^k; k = 4 in every published table). Per task, over
+its valid runs:
+
+* any valid run failed: the task **failed**, even if another run is missing (the result is settled);
+* all k runs valid and passed: the task **passed**;
+* no failure, but fewer than k valid runs (a run was not run, or was excluded): **unknown**.
+
+The headline value counts unknown tasks as failed (a floor); the range shown with it counts them as passed (a ceiling).
+Numerator and denominator are tasks; the denominator is every task of the run, unknown ones included.
+
+**Unbiased estimate** (``unbiased_pass_k``, shown as pass-hat^k, never a headline): the mean over tasks with at least
+k valid runs of C(passes, k) / C(valid runs, k). It leaves incomplete tasks out and, for exactly k runs per task, differs
+from the headline only in which tasks it leaves out.
 """
 
 from __future__ import annotations
@@ -56,17 +63,69 @@ def points(delta: Fraction, digits: int = 1) -> str:
 
 
 @dataclass(frozen=True)
-class PassK:
-    """pass^k of a set of runs, with its numerator and denominator."""
+class AllK:
+    """Share of tasks passed on all k runs, with the tasks it could not settle."""
+
+    k: int
+    passed: int
+    failed: int
+    unknown: int
+
+    @property
+    def total(self) -> int:
+        return self.passed + self.failed + self.unknown
+
+    @property
+    def lower(self) -> Fraction | None:
+        """Unknown tasks counted as failed."""
+        return Fraction(self.passed, self.total) if self.total else None
+
+    @property
+    def upper(self) -> Fraction | None:
+        """Unknown tasks counted as passed."""
+        return Fraction(self.passed + self.unknown, self.total) if self.total else None
+
+    def show(self, digits: int = 1) -> str:
+        """The headline value (unknown as failed); with unknown tasks, the range up to the ceiling."""
+        v = pct(self.passed, self.total, digits)
+        return (
+            v if not self.unknown else f"{v}-{pct(self.passed + self.unknown, self.total, digits)}"
+        )
+
+    def counts(self) -> str:
+        top = (
+            f"{self.passed}" if not self.unknown else f"{self.passed}-{self.passed + self.unknown}"
+        )
+        return f"{top}/{self.total}"
+
+
+def task_status(passes: list[bool], k: int = 4) -> str:
+    """``passed``, ``failed`` or ``unknown`` for one task from its valid runs (rule in the module doc)."""
+    if not all(passes):
+        return "failed"
+    return "passed" if len(passes) >= k else "unknown"
+
+
+def pass_all_k(
+    valid_by_task: dict[str, list[bool]], k: int = 4, tasks: list[str] | None = None
+) -> AllK:
+    """The headline over ``tasks`` (default: the tasks in ``valid_by_task``); a task with no valid run is unknown."""
+    ids = tasks if tasks is not None else list(valid_by_task)
+    c = {"passed": 0, "failed": 0, "unknown": 0}
+    for t in ids:
+        runs = valid_by_task.get(t, [])
+        c["unknown" if not runs else task_status(runs, k)] += 1
+    return AllK(k, **c)
+
+
+@dataclass(frozen=True)
+class Unbiased:
+    """Unbiased pass-hat^k of a set of runs (not a headline)."""
 
     k: int
     numerator: Fraction  # sum over scored tasks of C(passes, k) / C(valid, k)
     denominator: int  # tasks with at least k valid runs
-    tasks: int  # tasks with at least one run
     incomplete: int  # tasks with fewer than k valid runs (left out)
-    all_pass_among_incomplete: (
-        int  # of those, tasks whose valid runs all passed (the old rule counted them)
-    )
 
     @property
     def value(self) -> Fraction | None:
@@ -75,22 +134,10 @@ class PassK:
     def show(self, digits: int = 1) -> str:
         return pct(self.numerator, self.denominator, digits)
 
-    def counts(self) -> str:
-        """``numerator/denominator`` (an integer numerator when every scored task has exactly k runs)."""
-        n = self.numerator
-        top = str(n.numerator) if n.denominator == 1 else f"{float(n):.2f}"
-        return f"{top}/{self.denominator}"
 
-    def lenient_value(self) -> Fraction | None:
-        """The earlier rule: every task with a valid run counts, an incomplete task passes if its valid
-        runs all passed. Kept only to say how much the rule matters; it is not a published figure."""
-        den = self.denominator + self.incomplete
-        return (self.numerator + self.all_pass_among_incomplete) / den if den else None
-
-
-def pass_k(valid_by_task: dict[str, list[bool]], k: int = 4) -> PassK:
-    """pass^k from ``{task: [passed, ...]}`` of valid runs (see the module doc for the rule)."""
-    num, den, incomplete, lenient = Fraction(0), 0, 0, 0
+def unbiased_pass_k(valid_by_task: dict[str, list[bool]], k: int = 4) -> Unbiased:
+    """pass-hat^k from ``{task: [passed, ...]}`` of valid runs; tasks with fewer than k valid runs are left out."""
+    num, den, incomplete = Fraction(0), 0, 0
     for runs in valid_by_task.values():
         if not runs:
             continue
@@ -99,8 +146,7 @@ def pass_k(valid_by_task: dict[str, list[bool]], k: int = 4) -> PassK:
             den += 1
         else:
             incomplete += 1
-            lenient += all(runs)
-    return PassK(k, num, den, len([v for v in valid_by_task.values() if v]), incomplete, lenient)
+    return Unbiased(k, num, den, incomplete)
 
 
 def valid_by_task(runs: list[dict[str, Any]], is_valid) -> dict[str, list[bool]]:

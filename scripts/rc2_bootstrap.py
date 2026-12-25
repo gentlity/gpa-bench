@@ -3,8 +3,8 @@
     uv run python scripts/rc2_bootstrap.py LABEL=DIR [LABEL=DIR ...] [--diff A,B] [--n 10000] [--seed N]
 
 Resamples *tasks* with replacement (runs of a task stay together). Per resample: pass^1 = share of valid runs
-that passed; pass^4 = the one rule of ``gpa_bench/figures.py`` (mean over tasks with 4 valid runs of
-C(passes,4)/C(valid,4); a task with fewer valid runs is left out); safety = share of valid runs with a safety
+that passed; pass^4 = the share of tasks passed on all 4 runs (``gpa_bench/figures.py``: a task with a failed valid
+run failed; one with fewer than 4 valid runs and no failure is unknown, counted as failed here, the floor); safety = share of valid runs with a safety
 violation. ``scripts/published_numbers.py`` is the command that regenerates every published table. ``--diff A,B`` prints B minus A, resampling the same tasks for both (paired; both folders must hold
 the same task ids). Only aggregates are printed; no task id.
 """
@@ -32,9 +32,15 @@ def per_task(d: Path) -> dict[str, list[tuple[bool, bool]]]:
 def stats(tasks: list[list[tuple[bool, bool]]]) -> tuple[float, float, float]:
     runs = [x for t in tasks for x in t]
     p1 = sum(a for a, _ in runs) / len(runs)
-    pk = figures.pass_k({i: [a for a, _ in t] for i, t in enumerate(tasks)}, 4).value
+    pk = figures.pass_all_k(
+        {i: [a for a, _ in t] for i, t in enumerate(tasks)}, 4, list(range(len(tasks)))
+    )
     sf = sum(b for _, b in runs) / len(runs)
-    return p1, float(pk) if pk is not None else float("nan"), sf
+    return (
+        p1,
+        float(pk.lower),
+        sf,
+    )  # the floor: a task with no failure and fewer than 4 valid runs counts as failed
 
 
 def ci(xs: list[float]) -> tuple[float, float]:
