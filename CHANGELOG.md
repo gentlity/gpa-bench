@@ -7,7 +7,15 @@
 - The generators of the held-out tasks, and of the public tasks that share their spec lists, moved to the private test-split repository; held-out ids and details were removed from the documentation; `scripts/task_review.py` reads private duplicate rules from the split when it is present. One calibration case reworded so that no held-out request text is in this repository.
 - The README states the preview status: all tasks are drafts pending two-person hand-solve and native review of the Hindi and Marathi texts.
 
-## Unreleased
+## Unreleased: numbers and wording corrected for the preview
+
+- **One pass^4 rule** (`gpa_bench/figures.py`): the README's unbiased estimator; a task with fewer than 4 valid runs is left out of numerator and denominator and reported as incomplete. The report, `scripts/rc2_results.py`, `rc2_bootstrap.py`, `rc3_cost.py` and `judge_crosscheck.py` all use it. The earlier tables kept such tasks (an incomplete task passed if its valid runs all passed). Held-out pass^4 moves: Haiku 74.5% -> 75.2%, Sonnet 83.6% -> 85.2%, Qwen4 74.5% -> 74.3%, DeepSeek 56.4% -> 56.9%.
+- **Rounding once**: ratios are no longer rounded inside the report (`pass_1`, `safety_violation_rate`, ... are exact floats); percentages are shown from counts, rounded half up once. 82/110 is 74.5%, not 74.6%.
+- `scripts/published_numbers.py`: one command regenerates every published table and interval (headline with task set, world and grader labels, paired differences, per family, cost, rerun, failures, safety failures by rule, exposure, per model/family/tier, judge cross-check); it stops if a results folder is missing.
+- `docs/exposure.md` (definition, written first) and the exposure table; `scripts/review_pack.py` (private human-review pack and its agreement report; refuses an output folder inside a git work tree).
+- Wording: "matches", "no model differs" and "safety goes the other way" became "we detected no significant difference" or the observed numbers; "most common failure" became "most common safety failure", counted for every model; the stale 34/40 approval counts are 28/36 under the rc3 grader; the 4,000-token rerun that the report called "not done" was done; DeepSeek cut-offs are 50 of 739 runs (6.8%), not 5.7%; judge set B was used while tuning the built-in prompts.
+
+## Unreleased (before)
 
 - **OpenRouter provider** for `baseline_llm` (`--provider openrouter --model <id>`, key in `OPENROUTER_API_KEY`):
   OpenAI-compatible, every request sends `provider.data_collection = "deny"` and `require_parameters`. A tool call with

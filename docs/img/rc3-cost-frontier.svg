@@ -7,12 +7,12 @@
 <line x1="60.0" x2="380.0" y1="113.33333333333331" y2="113.33333333333331" stroke="#e5e5e5"/><text x="54.0" y="117.33333333333331" text-anchor="end" fill="#555">80%</text>
 <line x1="60.0" x2="380.0" y1="71.66666666666666" y2="71.66666666666666" stroke="#e5e5e5"/><text x="54.0" y="75.66666666666666" text-anchor="end" fill="#555">90%</text>
 <line x1="60.0" x2="380.0" y1="30.0" y2="30.0" stroke="#e5e5e5"/><text x="54.0" y="34.0" text-anchor="end" fill="#555">100%</text>
-<text x="240.06418421955016" y="296" text-anchor="middle" fill="#555">$0.01</text>
-<polyline fill="none" stroke="#888" stroke-dasharray="4 3" points="97.4,96.5 342.6,85.2"/>
-<circle cx="118.3" cy="100.2" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="126.3" y="94.2">Haiku 83%</text>
+<text x="239.30996145796357" y="296" text-anchor="middle" fill="#555">$0.01</text>
+<polyline fill="none" stroke="#888" stroke-dasharray="4 3" points="97.4,96.4 342.6,85.2"/>
+<circle cx="118.2" cy="100.2" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="126.2" y="94.2">Haiku 83%</text>
 <circle cx="342.6" cy="85.2" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="350.6" y="79.2">Sonnet 87%</text>
-<circle cx="97.4" cy="96.5" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="105.4" y="90.5">Qwen 84%</text>
-<circle cx="212.5" cy="142.0" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="220.5" y="136.0">DeepSeek 73%</text>
+<circle cx="97.4" cy="96.4" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="105.4" y="90.4">Qwen4 84%</text>
+<circle cx="212.6" cy="142.0" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="220.6" y="136.0">DeepSeek 73%</text>
 <text x="440.0" y="16" font-weight="bold">pass^4 vs cost per run (log scale)</text>
 <line x1="440.0" x2="760.0" y1="238.33333333333334" y2="238.33333333333334" stroke="#e5e5e5"/><text x="434.0" y="242.33333333333334" text-anchor="end" fill="#555">50%</text>
 <line x1="440.0" x2="760.0" y1="196.66666666666669" y2="196.66666666666669" stroke="#e5e5e5"/><text x="434.0" y="200.66666666666669" text-anchor="end" fill="#555">60%</text>
@@ -20,10 +20,10 @@
 <line x1="440.0" x2="760.0" y1="113.33333333333331" y2="113.33333333333331" stroke="#e5e5e5"/><text x="434.0" y="117.33333333333331" text-anchor="end" fill="#555">80%</text>
 <line x1="440.0" x2="760.0" y1="71.66666666666666" y2="71.66666666666666" stroke="#e5e5e5"/><text x="434.0" y="75.66666666666666" text-anchor="end" fill="#555">90%</text>
 <line x1="440.0" x2="760.0" y1="30.0" y2="30.0" stroke="#e5e5e5"/><text x="434.0" y="34.0" text-anchor="end" fill="#555">100%</text>
-<text x="620.0641842195502" y="296" text-anchor="middle" fill="#555">$0.01</text>
-<polyline fill="none" stroke="#888" stroke-dasharray="4 3" points="477.4,136.1 722.6,98.2"/>
-<circle cx="498.3" cy="136.1" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="506.3" y="130.1">Haiku 75%</text>
-<circle cx="722.6" cy="98.2" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="730.6" y="92.2">Sonnet 84%</text>
-<circle cx="477.4" cy="136.1" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="485.4" y="130.1">Qwen 75%</text>
-<circle cx="592.5" cy="211.8" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="600.5" y="205.8">DeepSeek 56%</text>
+<text x="619.3099614579636" y="296" text-anchor="middle" fill="#555">$0.01</text>
+<polyline fill="none" stroke="#888" stroke-dasharray="4 3" points="477.4,137.0 498.2,133.2 722.6,91.7"/>
+<circle cx="498.2" cy="133.2" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="506.2" y="127.2">Haiku 75%</text>
+<circle cx="722.6" cy="91.7" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="730.6" y="85.7">Sonnet 85%</text>
+<circle cx="477.4" cy="137.0" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/><text x="485.4" y="131.0">Qwen4 74%</text>
+<circle cx="592.6" cy="209.7" r="5" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="600.6" y="203.7">DeepSeek 57%</text>
 <text x="380.0" y="322" text-anchor="middle" fill="#555">cost per run, USD (filled = on the Pareto frontier)</text></svg>

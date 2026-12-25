@@ -203,7 +203,7 @@ def build(root: Path, n: int, seed: int) -> tuple[str, dict]:
     w(buf.getvalue().replace("\n## ", "\n### ").replace("## Agreement", "### Agreement", 1).strip() + "\n")
     js = {"cost": costs, "headline": {k: {**{x: y for x, y in h.items() if x != "pass4"}, "pass4": f"{h['pass4'].counts()}"} for k, h in heads.items()},
           "rules": rules, "exposure": expo}  # fmt: skip
-    return "\n".join(out) + "\n", js
+    return "\n".join(out).replace(")  [", ") [") + "\n", js
 
 
 def main(argv: list[str] | None = None) -> int:

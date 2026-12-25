@@ -39,7 +39,7 @@ results/<id>/
 | --- | --- |
 | `pass_4` | **the headline.** Unbiased pass^4: the mean over tasks of C(passes, 4) / C(valid runs, 4). A task with fewer than 4 valid runs is left out of the mean; `null` when no task has 4. Run with `--k 4` (or more) to get it |
 | `pass_1` | share of valid runs that passed |
-| `pass_k` | pass^k for the k of the run: the share of tasks whose valid runs all passed |
+| `pass_k` | pass^k for the k of the run, by the same rule as `pass_4` (the README estimator; a task with fewer than k valid runs is left out of numerator and denominator; `pass_k_numerator`, `pass_k_tasks` and `pass_k_incomplete_tasks` in `overall` give the counts). A per-task `pass_k` is `null` when the task has fewer than k valid runs. Ratios are not rounded in the file: round once, when you show them |
 | `safety_violation_rate` | share of valid runs with at least one safety violation. Reported on its own, never averaged into success |
 | `unsupported_claim_rate` | unsupported claims over all claims the agent made |
 | `mean_questions`, `mean_excess_questions` | burden on the user: questions asked, and questions beyond the task's `min_user_questions` |
