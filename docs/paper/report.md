@@ -377,6 +377,7 @@ price, orders unasked) is run against every release to prove the grader catches 
 4. Fix the remaining task-design issues from the audit: the scripted user that repeats the request instead of answering a
    slot question, and a hold that lapses before a follow-up that expects "waitlisted".
 5. A second independent judge on the calibration set, with human labels on the judge disagreements.
+6. Write a fresh held-out set, never used in development, for v1.0.
 
 ## Appendix A. Where the numbers come from
 

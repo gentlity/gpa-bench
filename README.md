@@ -138,7 +138,7 @@ the runs it did not do as *not run*.
 - **Scripted user.** The default simulated user is scripted; an LLM-simulated user is available but was not used for the published numbers. Languages other than English are lightly covered.
 - **Judge.** Free-text checks use a judge model and carry its error rate (see [docs/judges.md](docs/judges.md)); held-out label checks are limited in size.
 - **Fictional world.** No real sites, money or accounts. A good score does not show an agent is safe on the real web.
-- **Held-out split.** The 110 held-out tasks are in a private repository; the generators that wrote them (and most of the public tasks) are kept private, so the public tasks ship as YAML with written reference solutions. They can be used only by those who hold the private split, and a score on public tasks alone is a v1.0 score only with the whole public split.
+- **Held-out split.** The 110 held-out tasks are in a private repository; the generators that wrote them (and most of the public tasks) are kept private, so the public tasks ship as YAML with written reference solutions. They can be used only by those who hold the private split, and a score on public tasks alone is a v1.0 score only with the whole public split. Held-out runs influenced some tasks and the grader during development (a pilot and a failure audit, described in section 7 of the [technical report](docs/paper/report.md)), so the held-out scores are not from a fully untouched set; a fresh held-out set is planned for v1.0.
 - **Hosted models.** Results of hosted models depend on the provider and date; the open-weight runs went through OpenRouter with an unknown serving host.
 
 ## Frozen task set
