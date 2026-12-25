@@ -55,7 +55,10 @@ def test_runs_failed_by_user_or_environment_are_excluded_and_listed(tmp_path):
             run("b", 1, passed=False, fault="agent")]  # fmt: skip
     rep = build_report(write(tmp_path, runs))
     assert rep["overall"]["excluded_runs"] == 2 and rep["overall"]["valid_runs"] == 2
-    assert rep["per_task"]["a"]["pass_k"] == 1.0  # the user-fault run is not held against the agent
+    # the user-fault run is not held against the agent, but task a has 1 valid run of k=2: it is left out of
+    # pass^k (numerator and denominator), not counted as a pass (gpa_bench.figures)
+    assert rep["per_task"]["a"]["pass_k"] is None and rep["per_task"]["b"]["pass_k"] is None
+    assert rep["overall"]["pass_k"] is None and rep["overall"]["pass_k_incomplete_tasks"] == 2
     assert {(e["task_id"], e["fault"]) for e in rep["excluded"]} == {
         ("a", "user"),
         ("b", "environment"),

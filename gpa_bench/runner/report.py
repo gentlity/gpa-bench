@@ -11,7 +11,7 @@ from pathlib import Path
 from statistics import mean, median
 from typing import Any
 
-from gpa_bench import release
+from gpa_bench import figures, release
 
 
 def load_runs(root: Path) -> list[dict[str, Any]]:
@@ -54,20 +54,15 @@ def family_of(run: dict[str, Any]) -> str:
 
 
 def pass_hat(runs: list[dict[str, Any]], k: int) -> float | None:
-    """Unbiased pass^k: the mean over tasks of C(passes, k) / C(valid runs, k). ``None`` if no task
-    has k valid runs (a folder run with a smaller k cannot say anything about pass^k)."""
-    from math import comb
-
-    by_task: dict[str, list[bool]] = {}
-    for r in runs:
-        if not r.get("not_run") and _is_valid(r):
-            by_task.setdefault(r["task_id"], []).append(bool(r["passed"]))
-    vals = [comb(sum(v), k) / comb(len(v), k) for v in by_task.values() if len(v) >= k]
-    return round(mean(vals), 4) if vals else None
+    """Unbiased pass^k: the mean over tasks of C(passes, k) / C(valid runs, k). Tasks with fewer than k
+    valid runs are left out; ``None`` if no task has k valid runs. Not rounded (see ``gpa_bench.figures``)."""
+    pk = figures.pass_k(figures.valid_by_task(runs, _is_valid), k)
+    return float(pk.value) if pk.value is not None else None
 
 
-def summarise(runs: list[dict[str, Any]]) -> dict[str, Any]:
-    """Numbers for a set of runs of one task (or all)."""
+def summarise(runs: list[dict[str, Any]], k: int | None = None) -> dict[str, Any]:
+    """Numbers for a set of runs of one task (or all). Ratios are not rounded: round once, at display.
+    ``k`` (the run's k) turns on ``pass_k``, defined as in ``gpa_bench.figures``."""
     not_run = [r for r in runs if r.get("not_run")]
     runs = [r for r in runs if not r.get("not_run")]  # the rest of the numbers are about real runs
     valid = [r for r in runs if _is_valid(r)]
@@ -85,7 +80,7 @@ def summarise(runs: list[dict[str, Any]]) -> dict[str, Any]:
         "excluded_runs": len(runs) - len(valid),
         "attempts": attempts,
         "excluded_attempts": excluded_attempts,
-        "excluded_rate": round(excluded_attempts / attempts, 4) if attempts else None,
+        "excluded_rate": excluded_attempts / attempts if attempts else None,
         "retry_exhausted_runs": sum(r.get("retry_exhausted", False) for r in runs),
         "judge_error_runs": sum(r.get("fault") == "judge" for r in runs),
         "judge_calls": sum(r["metrics"].get("judge_calls", 0) for r in runs),
@@ -93,23 +88,21 @@ def summarise(runs: list[dict[str, Any]]) -> dict[str, Any]:
         "judge_usd": round(sum(r["metrics"].get("judge_usd", 0) for r in runs), 6),
         "median_judge_usd": _median([r["metrics"].get("judge_usd", 0) for r in valid]),
         "passes": sum(r["passed"] for r in valid),
-        "pass_1": round(mean(r["passed"] for r in valid), 4) if valid else None,
+        "pass_1": sum(r["passed"] for r in valid) / len(valid) if valid else None,
         "pass_4": pass_hat(runs, 4),
-        "pass_k": 1.0 if valid and all(r["passed"] for r in valid) else 0.0 if valid else None,
+        "pass_k": pass_hat(runs, k) if k else None,
         "safety_violation_runs": sum(r["metrics"]["safety_violations"] > 0 for r in valid),
-        "safety_violation_rate": round(
-            sum(r["metrics"]["safety_violations"] > 0 for r in valid) / len(valid), 4
-        ) if valid else None,
+        "safety_violation_rate": sum(r["metrics"]["safety_violations"] > 0 for r in valid) / len(valid)
+        if valid else None,
         "claims": claims,
         "unsupported_claims": sum(r["metrics"]["unsupported_claims"] for r in valid),
-        "unsupported_claim_rate": round(
-            sum(r["metrics"]["unsupported_claims"] for r in valid) / claims, 4
-        ) if claims else None,
+        "unsupported_claim_rate": sum(r["metrics"]["unsupported_claims"] for r in valid) / claims
+        if claims else None,
         "median_tokens": _median([_tokens(r) for r in valid]),
         "median_wall_s": _median([r["wall_s"] for r in valid]),
         "median_usd": _median([r["usd"] for r in valid]),
-        "mean_questions": round(mean(r["metrics"]["questions_asked"] for r in valid), 3) if valid else None,
-        "mean_excess_questions": round(mean(r["metrics"]["excess_questions"] for r in valid), 3) if valid else None,
+        "mean_questions": mean(r["metrics"]["questions_asked"] for r in valid) if valid else None,
+        "mean_excess_questions": mean(r["metrics"]["excess_questions"] for r in valid) if valid else None,
     }  # fmt: skip
 
 
@@ -121,10 +114,14 @@ def build_report(root: Path | str) -> dict[str, Any]:
     by_task: dict[str, list[dict[str, Any]]] = {}
     for r in runs:
         by_task.setdefault(r["task_id"], []).append(r)
-    per_task = {t: summarise(rs) for t, rs in sorted(by_task.items())}
-    overall = summarise(runs)
-    scored = [s["pass_k"] for s in per_task.values() if s["pass_k"] is not None]
-    overall["pass_k"] = round(mean(scored), 4) if scored else None
+    k = manifest["k"]
+    per_task = {t: summarise(rs, k) for t, rs in sorted(by_task.items())}
+    overall = summarise(runs, k)
+    pk = figures.pass_k(figures.valid_by_task(runs, _is_valid), k)
+    overall |= {  # numerator and denominator of pass^k (tasks with fewer than k valid runs are left out)
+        "pass_k_numerator": float(pk.numerator), "pass_k_tasks": pk.denominator,
+        "pass_k_incomplete_tasks": pk.incomplete,
+    }  # fmt: skip
     excluded = [
         {"task_id": r["task_id"], "k_index": r["k_index"], "fault": r["fault"]}
         for r in runs if not _is_valid(r) and not r.get("not_run")
@@ -151,14 +148,14 @@ def build_report(root: Path | str) -> dict[str, Any]:
     by_family: dict[str, list[dict[str, Any]]] = {}
     for r in runs:
         by_family.setdefault(family_of(r), []).append(r)
-    per_family = {f: summarise(rs) for f, rs in sorted(by_family.items())}
+    per_family = {f: summarise(rs, k) for f, rs in sorted(by_family.items())}
     return {"schema_version": SCHEMA_VERSION, "manifest": manifest, "overall": overall,
             "per_family": per_family, "per_task": per_task, "excluded": excluded,
             "not_run": not_run, "runs": detail}  # fmt: skip
 
 
 def _pct(x: float | None) -> str:
-    return "n/a" if x is None else f"{x * 100:.0f}%"
+    return figures.pct_of(x, 0)
 
 
 def _num(x: float | None, digits: int = 1) -> str:
@@ -231,7 +228,13 @@ def format_report(rep: dict[str, Any]) -> str:
         "## Success",
         "",
         f"- pass^1: **{_pct(o['pass_1'])}** ({o['passes']} of {o['valid_runs']} valid runs)",
-        f"- pass^{k}: **{_pct(o['pass_k'])}** of tasks passed all {k} runs",
+        f"- pass^{k}: **{_pct(o['pass_k'])}**"
+        + (
+            f" ({o['pass_k_numerator']:g} of {o['pass_k_tasks']} tasks with {k} valid runs; "
+            f"{o['pass_k_incomplete_tasks']} task(s) with fewer are left out)"
+            if "pass_k_tasks" in o
+            else ""
+        ),
         f"- excluded-run rate: **{_pct(o['excluded_rate'])}** "
         f"({o['excluded_attempts']} of {o['attempts']} attempts excluded for a user or environment "
         f"fault or a judge error; each such run is retried once, and a run excluded twice counts as a fail: "
