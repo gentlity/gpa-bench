@@ -138,9 +138,9 @@ th,td{border:1px solid #d8dee4;padding:.35em .6em;text-align:left;vertical-align
 code{font:0.88em ui-monospace,Menlo,Consolas,monospace;background:#f6f8fa;padding:.1em .3em;border-radius:3px}
 a{color:#0b5cad}svg{max-width:100%;height:auto;display:block;margin:1.2em auto}
 blockquote{margin:1em 0;padding:.1em 1em;border-left:4px solid #d8dee4;color:#3d444d;background:#f6f8fa}
-em.fig{display:block;font:14px/1.4 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#59636e;text-align:center}
+figcaption{font:14px/1.45 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#3d444d;text-align:left;margin:.2em 0 1.6em}
 .placeholder{background:#fff8c5;border:1px solid #d4a72c;padding:.1em .4em}
-@media print{body{font-size:11pt;max-width:none;margin:0}table{display:table;font-size:8.5pt}svg{page-break-inside:avoid}
+@media print{figure{page-break-inside:avoid}body{font-size:11pt;max-width:none;margin:0}table{display:table;font-size:8.5pt}svg{page-break-inside:avoid}
 h2{page-break-after:avoid}table,blockquote{page-break-inside:avoid}}
 @page{size:A4;margin:18mm 16mm}
 """
@@ -155,7 +155,7 @@ def build_html() -> Path:
 
     def inline(m: re.Match[str]) -> str:
         svg = (PAPER / m.group(2)).read_text()
-        return f'<figure style="margin:0">{svg}</figure>'
+        return f'<figure style="margin:0">{svg}<figcaption>{m.group(1)}</figcaption></figure>'
 
     body = re.sub(r'<img alt="([^"]*)" src="(img/[^"]+\.svg)" ?/?>', inline, body)
     title = re.search(r"^# (.+)$", md, re.M).group(1)

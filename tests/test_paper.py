@@ -53,5 +53,15 @@ def test_required_statements_present():
         "drafts",
         "English only",
         "unreviewed",
+        "not from a fully untouched set",
+        "hint, not a finding",
+        "Sonnet did not benefit on the mail task: it scored 0/4",
     ):
         assert must in REPORT, must
+
+
+def test_figure_captions_are_in_the_html_and_say_indistinguishable():
+    page = (ROOT / "docs" / "paper" / "dist" / "report.html").read_text()
+    assert page.count("<figcaption>") == 3
+    assert "statistically indistinguishable from Haiku" in page
+    assert "matches Haiku" not in page and "matches Haiku" not in REPORT
