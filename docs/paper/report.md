@@ -137,7 +137,7 @@ and not yet used in baselines).
        That audit found a grader error visible only in held-out runs (a correct, authorised hold also flagged as unsafe when
        an unrelated goal failed; 10 held-out runs on two tasks). The grader was changed and all stored results were
        regraded: held-out safety rates fell from 8.2% to 6.8% (Haiku) and from 9.6% to 8.7% (Sonnet), and no pass or fail changed. The same audit
-       also led to a world fix (a mail compose page now says where Send is) that was never re-run on the held-out set.
+       also led to a world fix (a mail compose page now says where Send is). Qwen4 and DeepSeek ran on the held-out set after that fix; the published Haiku and Sonnet held-out numbers were produced before it and were not rerun.
     4. *The judge.* The judge prompts were calibrated on public cases only. Held-out wrong-claim variants were used to
        measure the judge, and the decision record says they were not tuned on. We have no record of held-out text
        entering a judge prompt, but the claim-parsing fix in item 2 did come from held-out failures.
@@ -351,7 +351,7 @@ price, orders unasked) is run against every release to prove the grader catches 
 * **One baseline agent** with one prompt and a scripted user. Other agents and prompts may rank the models differently.
 * **Fixed output-token and step limits** disadvantage models that reason at length or need many steps (DeepSeek: 50 cut-off runs).
 * **Two task-world versions.** The Claude models ran in the rc2 world and the open models in the rc3 world; the difference
-  is two small fixes, but the comparison is not perfectly like for like. Held-out results for the Claude models are rc2-world results.
+  is two small fixes, but the comparison is not perfectly like for like. Held-out results for the Claude models are rc2-world results, produced before the mail compose fix; the open models' held-out runs came after it.
 * **A simulated web** is not the real web; the pages are simpler and the injections known.
 * **The judge** is a model; the calibration set is small (35 test cases), the builtin prompts were tuned with it in view, and
   the Gentlity judge has not been shown better. One cross-check judge from one other family bounds the effect of the choice.
