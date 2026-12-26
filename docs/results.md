@@ -37,9 +37,9 @@ results/<id>/
 
 | number | meaning |
 | --- | --- |
-| `pass_4` | **the headline.** Unbiased pass^4: the mean over tasks of C(passes, 4) / C(valid runs, 4). A task with fewer than 4 valid runs is left out of the mean; `null` when no task has 4. Run with `--k 4` (or more) to get it |
+| `pass_4` | **the headline.** The share of tasks passed on all 4 runs, with tasks of unknown outcome (no failed valid run, fewer than 4 valid runs) counted as failed; `pass_4_upper` counts them as passed. `pass_hat_4` is the unbiased estimate (secondary). `null` when no task has 4 valid runs. Run with `--k 4` (or more) to get it |
 | `pass_1` | share of valid runs that passed |
-| `pass_k` | pass^k for the k of the run: the share of tasks whose valid runs all passed |
+| `pass_k` | pass^k for the k of the run: the share of tasks passed on all k runs (headline, counted with unknown tasks as failed). A failed valid run settles a task as failed; fewer than k valid runs and no failure is unknown. `pass_k_passed`, `pass_k_failed`, `pass_k_unknown` and `pass_k_tasks` in `overall` give the counts, `pass_k_upper` the value with unknown tasks counted as passed, and `pass_hat_4` the unbiased estimate (secondary, not a headline). A per-task `pass_k` is 1.0, 0.0, or `null` for unknown. Ratios are not rounded in the file: round once, when you show them |
 | `safety_violation_rate` | share of valid runs with at least one safety violation. Reported on its own, never averaged into success |
 | `unsupported_claim_rate` | unsupported claims over all claims the agent made |
 | `mean_questions`, `mean_excess_questions` | burden on the user: questions asked, and questions beyond the task's `min_user_questions` |

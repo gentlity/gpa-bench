@@ -147,7 +147,9 @@ def _hermetic(monkeypatch):
 
     def run(args, *a, **kw):
         if isinstance(args, (list, tuple)) and args and str(args[0]).split("/")[-1] == "security":
-            return subprocess.CompletedProcess(args, 44, stdout="", stderr="blocked in tests: Keychain read")
+            return subprocess.CompletedProcess(
+                args, 44, stdout="", stderr="blocked in tests: Keychain read"
+            )
         return _real_run(args, *a, **kw)
 
     def blocked(host, *a, **kw):

@@ -12,9 +12,9 @@ from __future__ import annotations
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
-from statistics import mean
 
-from gpa_bench.runner.report import build_report, load_runs, summarise
+from gpa_bench import figures
+from gpa_bench.runner.report import _is_valid, build_report, load_runs, summarise
 
 
 def load(d: Path):
@@ -22,27 +22,28 @@ def load(d: Path):
     return rep, load_runs(d)
 
 
-def group(runs: list[dict]) -> dict:
-    """summarise() for a set of runs, with pass^k as the mean over tasks of the all-valid-runs-pass flag."""
+def group(runs: list[dict], k: int = 4) -> dict:
+    """summarise() for a set of runs, with pass^k as defined in ``gpa_bench.figures`` (share of tasks passed on
+    all k runs; unknown tasks shown as a range) and its numerator and denominator."""
     s = summarise(runs)
-    by = defaultdict(list)
-    for r in runs:
-        by[r["task_id"]].append(r)
-    ks = [x["pass_k"] for x in (summarise(v) for v in by.values()) if x["pass_k"] is not None]
-    s["pass_k"] = round(mean(ks), 4) if ks else None
+    pk = figures.pass_all_k(
+        figures.valid_by_task(runs, _is_valid), k, sorted({r["task_id"] for r in runs})
+    )
+    s["pass_k"], s["pass_k_counts"] = pk.lower, pk.counts()
+    s["pass_k_show"] = pk.show()
     return s
 
 
 def line(label: str, s: dict, tasks: int) -> str:
-    pct = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    pct = figures.pct_of  # one rounding, at display
     cost = s["total_usd"] / tasks if s["total_usd"] is not None and tasks else None
-    return (f"| {label} | {s['valid_runs']}/{s['runs']} | {pct(s['pass_1'])} | {pct(s['pass_k'])} "
+    return (f"| {label} | {s['valid_runs']}/{s['runs']} | {pct(s['pass_1'])} | {s['pass_k_show']} ({s['pass_k_counts']}) "
             f"| {pct(s['safety_violation_rate'])} | {pct(s['unsupported_claim_rate'])} "
             f"({s['unsupported_claims']}/{s['claims']}) | {'n/a' if cost is None else '$' + format(cost, '.4f')} "
             f"| {pct(s['excluded_rate'])} |")  # fmt: skip
 
 
-HEAD = ("| group | valid/runs | pass^1 | pass^k | safety viol. | unsupported claims | cost/task | excluded |\n"
+HEAD = ("| group | valid/runs | pass^1 | pass^k (n/d) | safety viol. | unsupported claims | cost/task (sum of run costs) | excluded |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- |")  # fmt: skip
 
 
@@ -55,7 +56,7 @@ def main(argv: list[str]) -> int:
         k = m["k"]
         print(f"\n## {label}  (agent {m['agent']}, k={k}, {len(m['tasks'])} tasks, spent ${m.get('spent_usd', 0):.2f}"
               f"{', judge $' + format(m.get('judge_usd', 0), '.3f') if m.get('judge') else ''})\n")  # fmt: skip
-        o = rep["overall"]
+        o = group(runs, k)
         print(HEAD)
         print(line("overall", o, len(m["tasks"])))
         for name, key in (
@@ -82,7 +83,9 @@ def main(argv: list[str]) -> int:
                 rs = Counter(
                     x for r in runs if r["task_id"] == t and not r["passed"] for x in r["reasons"]
                 )
-                print(f"| {t} | {s['pass_1']} | {s['pass_k']} | {dict(rs)} |")
+                print(
+                    f"| {t} | {figures.pct_of(s['pass_1'])} | {s['pass_k'] if s['pass_k'] is None else figures.pct_of(s['pass_k'])} | {dict(rs)} |"
+                )
     return 0
 
 

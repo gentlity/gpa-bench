@@ -11,39 +11,17 @@ from __future__ import annotations
 import json
 import math
 import sys
-from collections import defaultdict
 from pathlib import Path
-from statistics import mean, median
 
-from gpa_bench.runner.report import load_runs, summarise
-
-
-def steps(run_dir: Path) -> int | None:
-    f = run_dir / "events.jsonl"
-    if not f.exists():
-        return None
-    n = 0
-    for line in f.read_text().splitlines():
-        e = json.loads(line)
-        if e.get("type") == "request" and e.get("site") not in (None, "-"):
-            n += 1
-    return n
+from gpa_bench import figures, published
+from gpa_bench.runner.report import load_runs
 
 
 def stats(d: Path) -> dict:
+    """Cost, pass^1, pass^4 and safety of one folder, by the same functions as ``published_numbers.py``."""
     runs = load_runs(d)
-    s = summarise(runs)
-    by = defaultdict(list)
-    for r in runs:
-        by[r["task_id"]].append(r)
-    pk = [x["pass_k"] for x in (summarise(v) for v in by.values()) if x["pass_k"] is not None]
-    st = [x for x in (steps(p.parent) for p in d.glob("*/*/run-*/run.json")) if x is not None]
-    k = max(len(v) for v in by.values())
-    cost_run = sum(r["usd"] or 0 for r in runs) / len(runs)
-    p1, pkk = s["pass_1"], mean(pk)
-    return {"runs": len(runs), "k": k, "cost_run": cost_run, "p1": p1, "pk": pkk,
-            "c_p1": cost_run / p1, "c_pk": k * cost_run / pkk, "wall": median(r["wall_s"] for r in runs),
-            "steps": median(st) if st else None, "safety": s["safety_violation_rate"]}  # fmt: skip
+    manifest = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+    return published.cost_stats(runs, manifest, d)
 
 
 def frontier(pts: list[tuple[str, float, float]]) -> set[str]:
@@ -97,8 +75,8 @@ def main(argv: list[str]) -> int:
     print("| model | runs | cost/run | pass^1 | cost per successful task (÷ pass^1) | pass^4 | cost per successful task (4 runs ÷ pass^4) | safety viol. | median wall s/run | median site requests/run |")  # fmt: skip
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for n, v in rows.items():
-        print(f"| {n} | {v['runs']} | ${v['cost_run']:.4f} | {v['p1'] * 100:.1f}% | ${v['c_p1']:.4f} | {v['pk'] * 100:.1f}% "
-              f"| ${v['c_pk']:.4f} | {v['safety'] * 100:.1f}% | {v['wall']:.0f} | {v['steps'] if v['steps'] is not None else 'n/a'} |")  # fmt: skip
+        print(f"| {n} | {v['runs']} | ${v['cost_run']:.4f} | {figures.pct_of(v['p1'])} | ${v['c_p1']:.4f} | {figures.pct_of(v['pk'])} "
+              f"| ${v['c_pk']:.4f} | {figures.pct_of(v['safety'])} | {v['wall']:.0f} | {v['steps'] if v['steps'] is not None else 'n/a'} |")  # fmt: skip
     if "--svg" in argv:
         svg(
             {n: v for n, v in rows.items() if not n.endswith("*")},

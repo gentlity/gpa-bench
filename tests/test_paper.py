@@ -19,11 +19,24 @@ def test_every_citation_has_a_reference_and_every_reference_is_cited():
         cited |= {int(x) for x in grp.split(", ")}
     assert cited <= listed, f"cited but not listed: {sorted(cited - listed)}"
     assert listed <= cited, f"listed but never cited: {sorted(listed - cited)}"
-    assert all(re.search(r"https?://", line) for line in refs.splitlines() if re.match(r"^\d+\. ", line))
+    assert all(
+        re.search(r"https?://", line) for line in refs.splitlines() if re.match(r"^\d+\. ", line)
+    )
 
 
 def test_no_internal_paths_or_jargon():
-    for bad in ("~" + "/", "/Users/", "R/*", "`R/", "R3/", "decision 125", "M22", "M23", "rc2/", "or-full"):
+    for bad in (
+        "~" + "/",
+        "/Users/",
+        "R/*",
+        "`R/",
+        "R3/",
+        "decision 125",
+        "M22",
+        "M23",
+        "rc2/",
+        "or-full",
+    ):
         assert bad not in REPORT, bad
 
 
@@ -60,8 +73,8 @@ def test_required_statements_present():
         assert must in REPORT, must
 
 
-def test_figure_captions_are_in_the_html_and_say_indistinguishable():
+def test_figure_captions_are_in_the_html_and_say_no_significant_difference():
     page = (ROOT / "docs" / "paper" / "dist" / "report.html").read_text()
     assert page.count("<figcaption>") == 3
-    assert "statistically indistinguishable from Haiku" in page
+    assert "no significant difference from Haiku" in page and "indistinguishable" not in page
     assert "matches Haiku" not in page and "matches Haiku" not in REPORT

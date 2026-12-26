@@ -13,7 +13,9 @@ from gpa_bench.llm import OPENROUTER_KEYCHAIN, keychain_secret
 def test_keychain_reads_are_blocked(monkeypatch):
     monkeypatch.setattr("sys.platform", "darwin")
     assert keychain_secret(OPENROUTER_KEYCHAIN) is None  # the real item, if any, is never read
-    r = subprocess.run(["security", "find-generic-password", "-s", "x", "-w"], capture_output=True, text=True)
+    r = subprocess.run(
+        ["security", "find-generic-password", "-s", "x", "-w"], capture_output=True, text=True
+    )
     assert r.returncode == 44 and r.stdout == ""
 
 

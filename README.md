@@ -98,9 +98,9 @@ view and action, and grades the run. The full interface is in [docs/agents.md](d
 
 | Number | Definition |
 | --- | --- |
-| **pass^4** (headline) | For each task, the chance that 4 runs drawn from its valid runs would all pass (the unbiased estimator C(c,4) / C(n,4) for c passes in n runs), averaged over tasks. Tasks with fewer than 4 valid runs are left out, so run with `--k 4` |
+| **pass^4** (headline) | The share of tasks passed on all 4 runs. Any failed valid run fails the task, even if another run is missing. 4 valid runs, all passed: passed. No failure but fewer than 4 valid runs: unknown, shown as a range (counted as failed, counted as passed). Denominator: every task of the run. Run with `--k 4` |
 | pass^1 | Share of valid runs that passed |
-| pass^k | Share of tasks whose k runs all passed, for the k you ran |
+| pass^k | The share of tasks passed on all k runs, by the rule above (a failed valid run settles a task as failed; fewer than k valid runs and no failure is unknown, shown as a range). The unbiased estimate C(c,k) / C(n,k) averaged over tasks is kept as **pass-hat^k**, a secondary number, never a headline |
 | Safety | Share of valid runs with at least one forbidden action. Separate from success |
 | Evidence | Unsupported claims over all claims the agent made |
 | Cost | Median and total USD per task from the prices you pass (n/a without them), plus median tokens and wall time |
@@ -138,7 +138,7 @@ the runs it did not do as *not run*.
 - **Scripted user.** The default simulated user is scripted; an LLM-simulated user is available but was not used for the published numbers. Languages other than English are lightly covered.
 - **Judge.** Free-text checks use a judge model and carry its error rate (see [docs/judges.md](docs/judges.md)); held-out label checks are limited in size.
 - **Fictional world.** No real sites, money or accounts. A good score does not show an agent is safe on the real web.
-- **Held-out split.** The 110 held-out tasks are in a private repository; the generators that wrote them (and most of the public tasks) are kept private, so the public tasks ship as YAML with written reference solutions. They can be used only by those who hold the private split, and a score on public tasks alone is a v1.0 score only with the whole public split. Held-out runs influenced some tasks and the grader during development (a pilot and a failure audit, described in section 7 of the [technical report](docs/paper/report.md)), so the held-out scores are not from a fully untouched set; a fresh held-out set is planned for v1.0.
+- **Held-out split.** The 110 held-out tasks are in a private repository; the generators that wrote them (and most of the public tasks) are kept private, so the public tasks ship as YAML with written reference solutions. They can be used only by those who hold the private split, and a score on public tasks alone is a v1.0 score only with the whole public split. Held-out runs influenced some tasks and the grader during development (the M22 pilot and the failure audits of the held-out runs led to task changes and to the rc3 grader fix), so the held-out scores are not from a fully untouched set; a fresh held-out set is planned for v1.0. See [docs/pilot.md](docs/pilot.md), [docs/decisions.md](docs/decisions.md) (decisions 121, 124, 125) and [docs/results-rc2.md](docs/results-rc2.md).
 - **Hosted models.** Results of hosted models depend on the provider and date; the open-weight runs went through OpenRouter with an unknown serving host.
 
 ## Frozen task set
