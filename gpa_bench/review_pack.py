@@ -185,7 +185,6 @@ def build_case(run_dir: Path) -> dict[str, Any]:
         else {}
     )
     tr = _transcript(run_dir)
-    by_seq = {e["seq"]: e for e in events}
     actions = [{"seq": e["seq"], "text": describe(e, state)} for e in events if _is_action(e)]
     first = max(
         (a["seq"] for a in actions), default=0
