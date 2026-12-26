@@ -97,8 +97,18 @@ def test_provider_failure_stays_a_provider_error_and_never_shows_the_key():
 
 def test_missing_key_is_an_auth_error_naming_the_variable_only(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    # The client falls back to the macOS Keychain: never let a key on this machine decide the test.
+    monkeypatch.setattr("gpa_bench.llm.keychain_secret", lambda service: None)
+    sent = []
+
+    def no_network(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        raise AssertionError("this test must never make a network call")
+
+    http = httpx.Client(transport=httpx.MockTransport(no_network))
     with pytest.raises(ProviderError, match="OPENROUTER_API_KEY is not set"):
-        OpenRouterClient("m").complete("s", [{"role": "user", "content": "x"}])
+        OpenRouterClient("m", client=http).complete("s", [{"role": "user", "content": "x"}])
+    assert sent == []
 
 
 def test_make_client_knows_openrouter(monkeypatch):

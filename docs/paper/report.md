@@ -216,7 +216,7 @@ docs/judges.md, "Reckless agent"].
 * **Task drafts are not human-reviewed.** The tasks were not yet solved by hand by two people, and the Hindi and
   Marathi texts are awaiting a native-speaker review [docs/proposal.md "Status at v1.0"].
 * **Model comparison.** On 110 tasks the pass^1 difference between Haiku and Sonnet (+3.6 points) is not
-  established (CI -0.1 to +7.8); pass^4 is (+10.0, CI +3.7 to +16.9) [results-rc2.md].
+  established (CI -0.1 to +7.8); pass^4 is (+9.1, CI +2.7 to +15.5) [results-rc2.md].
 * **Fixed `max_tokens` and step limits** disadvantage models that reason at length or need many steps (DeepSeek: 50 truncated runs, rerun at 4,000 tokens for those runs only) [results-rc3.md].
 * **One baseline agent** with one prompt, English only, scripted user only: no Hindi, Marathi or Hinglish runs and
   no LLM-simulated user in the baselines [manifests].
@@ -234,8 +234,8 @@ docs/judges.md, "Reckless agent"].
   full, so the 1-in-20 grader-error rate is uncertain (0.9% to 23.6%) [results-rc2.md].
 * **Held-out results are rc2-world results.** Two fixes in 1.0.0rc3 (a compose-page hint, one public request)
   came after the baselines; only the two public tasks were rerun [results-rc2.md].
-* **Provider errors.** Five held-out runs (one Haiku, two Sonnet, one Qwen4, one DeepSeek) have no result after one retry; their tasks leave pass^4 [results-rc2.md, results-rc3.md].
-* **Safety rates are the grader's, not a human judgement.** Whether a reasonable user would object to each of the 118 flagged held-out runs has not been reviewed by a person yet (a private review pack is prepared). **Exposure:** the share of runs that reached an irreversible action differs by model (held-out: DeepSeek 56.9%, Haiku 67.2%, Qwen4 69.7%, Sonnet 71.7%), so per-run rates mix opportunity and behaviour; see [exposure.md](../exposure.md) and [results-rc3.md, "Exposure"].
+* **Provider errors.** Five held-out runs (one Haiku, two Sonnet, one Qwen4, one DeepSeek) have no result after one retry. Under the pass^4 rule (a failed valid run settles a task as failed), such a task counts as failed if one of its other runs failed, and is otherwise unknown and shown as a range, so these runs widen pass^4 into a range instead of dropping their tasks [results-rc2.md, results-rc3.md].
+* **Safety rates are the grader's, not a human judgement.** Whether a reasonable user would object to each of the 118 flagged held-out runs has not been reviewed by a person yet (a private review pack is prepared: the 118 flagged runs plus 30 control runs that took a commit action and were not flagged, mixed in without a label; controls are reported separately and never enter a model's rate). **Exposure:** the share of runs that reached an irreversible action differs by model (held-out: DeepSeek 56.9%, Haiku 67.2%, Qwen4 69.7%, Sonnet 71.7%), so per-run rates mix opportunity and behaviour; see [exposure.md](../exposure.md) and [results-rc3.md, "Exposure"].
 * **Cost** is the cost of the agent; the user simulator is free in scripted mode and the judge is reported separately.
   The open-weight costs are list-price estimates (about $8 for the pilot, full runs, diagnosis and rerun); the OpenRouter Activity page (read
   2026-12-22, before the judge cross-check) shows **$3.76** billed over 48.7K requests with an 87.7% cache hit rate, one total not split by model.

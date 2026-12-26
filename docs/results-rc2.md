@@ -42,7 +42,7 @@ transcript is in this repository.**
   $0.0305, $0.0338, $0.0217 (total $0.086, not counted in the agent caps). Source: each folder's `manifest.json`
   (`spent_usd`, `judge_usd`). Cost per run = spend / planned runs.
 * Provider errors: after the one retry, 1 Haiku held-out run and 2 Sonnet held-out runs (both from the first two runs; the top-up had none) have no result
-  (`not_run: provider_error`). They are left out of pass^1; their tasks have one run less. No budget stop.
+  (`not_run: provider_error`). They are left out of pass^1; their tasks have one run less: such a task counts as failed for pass^4 if another run failed, otherwise it is unknown and shown as a range. No budget stop.
 * Excluded runs (judge, user or environment fault): 0 on public; held-out has none beyond those 3 missing runs.
 * Prompt caching: one Sonnet task cost $0.051 and another $0.031 in the smoke test, against about $0.13 per run
   before (`rc2/smoke-*`, manifests): about 67-70% less per run.

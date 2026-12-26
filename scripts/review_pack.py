@@ -24,12 +24,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["build", "report"])
     ap.add_argument("--results", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--seed", type=int, default=20261226)
+    ap.add_argument("--seed", type=int, default=20261227)
+    ap.add_argument(
+        "--controls", type=int, default=30, help="unflagged runs with a commit action to mix in"
+    )
     a = ap.parse_args(argv)
     try:
         if a.cmd == "build":
-            info = review_pack.build(a.results, a.out, a.seed)
-            print(f"wrote {info['cases']} cases (by model: {info['per_model']}) to {a.out}")
+            info = review_pack.build(a.results, a.out, a.seed, n_controls=a.controls)
+            print(
+                f"wrote {info['cases']} cases ({info['flagged']} flagged, {info['controls']} controls; by model: {info['per_model']}) to {a.out}"
+            )
         else:
             text = review_pack.report(a.results, a.out)
             (a.out / "agreement-report.md").write_text(text, encoding="utf-8")
