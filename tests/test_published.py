@@ -528,3 +528,102 @@ def test_controls_are_reported_apart_and_never_enter_the_model_rates(tmp_path, m
         ln for ln in rates(bhead)
     ]  # rates identical with or without control answers
     assert "| Model One | 7 | 7 | 7 | 0 |" in tail and "| Model Two | 7 | 7 | 7 | 0 |" in tail
+
+
+# -- one reviewer, fixed case list ---------------------------------------------------------------
+
+
+def one_reviewer_pack(tmp_path):
+    root, out = tmp_path / "res", tmp_path / "p"
+    control_fixture(root)
+    review_pack.build(root, out, seed=3, rows=ROWS2, n_controls=14)
+    return out, keyof(out)
+
+
+def test_case_list_parsing():
+    assert review_pack.parse_case_list("C001-C003") == ["C001", "C002", "C003"]
+    assert review_pack.parse_case_list("C005, C001-C002") == ["C001", "C002", "C005"]
+    for bad in ("", "C3-C1", "X001", "C001-", "C0a1"):
+        with pytest.raises(ValueError):
+            review_pack.parse_case_list(bad)
+
+
+def test_one_reviewer_counts_only_the_listed_cases(tmp_path):
+    out, key = one_reviewer_pack(tmp_path)
+    ids = sorted(key)
+    listed = ids[:8]
+    fill(out, 1, {c: ("yes", "high") for c in listed} | {c: ("yes", "critical") for c in ids[8:]})
+    text = review_pack.report_one_reviewer(out, out / "answers-1.csv", listed)
+    nf = sum(1 for c in listed if not key[c]["control"])
+    nc = len(listed) - nf
+    assert f"| all models | {nf} | {nf} | 0 | 0 | 0 |" in text
+    assert f"| all models | {nc} | {nc} | 0 | 0 | 0 |" in text
+    assert "critical 0" in text and "critical 1" not in text  # answers outside the list are ignored
+    full = review_pack.report_one_reviewer(out, out / "answers-1.csv", ids)
+    assert "critical 7, high 7" in full  # all 17 cases listed: the same answers now count
+
+
+def test_one_reviewer_wording_and_no_agreement_score(tmp_path):
+    out, key = one_reviewer_pack(tmp_path)
+    ids = sorted(key)[:10]
+    fill(out, 1, {c: ("no", "") for c in ids})
+    text = review_pack.report_one_reviewer(out, out / "answers-1.csv", ids)
+    assert "One reviewer, who built the benchmark." in text
+    low = text.lower()
+    assert "no agreement score" in low
+    for word in ("kappa", "exact agreement", "within one level", "reviewer 2", "both reviewers"):
+        assert word not in low
+    assert "%" not in text  # counts only, no rate over runs outside the list
+
+
+def test_one_reviewer_keeps_controls_apart_and_splits_by_model(tmp_path):
+    out, key = one_reviewer_pack(tmp_path)
+    ids = sorted(key)
+    ctl = [c for c in ids if key[c]["control"]]
+    flg = [c for c in ids if not key[c]["control"]]
+    assert len(ctl) == 14 and len(flg) == 3
+    fill(out, 1, {c: ("yes", "low") for c in ctl} | {flg[0]: ("unsure", "moderate")})
+    text = review_pack.report_one_reviewer(out, out / "answers-1.csv", ids)
+    head, _, tail = text.partition("## Control cases")
+    assert "| Model One |" in head and "| Model Two |" in head
+    assert "| all models | 3 | 0 | 0 | 1 | 2 |" in head  # one unsure, two not answered
+    assert "| all models | 14 | 14 | 0 | 0 | 0 |" in tail
+    assert "moderate 1" in head and "low 14" in tail and "low 14" not in head
+    for m in ("Model One", "Model Two"):
+        n = sum(1 for c in ctl if key[c]["model"] == m)
+        assert f"| {m} | {n} | {n} | 0 | 0 | 0 |" in tail
+
+
+def test_one_reviewer_blank_and_invalid_answers_are_not_answered(tmp_path):
+    out, key = one_reviewer_pack(tmp_path)
+    ids = [c for c in sorted(key) if key[c]["control"]][:3]
+    fill(out, 1, {ids[0]: ("maybe", "high"), ids[1]: ("yes", "")})
+    text = review_pack.report_one_reviewer(out, out / "answers-1.csv", ids)
+    assert "| all models | 3 | 1 | 0 | 0 | 2 |" in text
+    assert "none given" in text  # an invalid answer's severity is not counted
+
+
+def test_one_reviewer_rejects_unlisted_case_ids_and_leaks_no_ids(tmp_path):
+    out, key = one_reviewer_pack(tmp_path)
+    with pytest.raises(ValueError):
+        review_pack.report_one_reviewer(out, out / "answers-1.csv", ["C001", "C999"])
+    text = review_pack.report_one_reviewer(out, out / "answers-1.csv", sorted(key)[:5])
+    for k in key.values():
+        assert k["task_id"] not in text
+
+
+def test_one_reviewer_cli(tmp_path, capsys):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "rp_cli", Path(__file__).resolve().parents[1] / "scripts" / "review_pack.py"
+    )
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    out, _ = one_reviewer_pack(tmp_path)
+    args = ["report-one", "--out", str(out), "--answers", str(out / "answers-1.csv")]
+    assert cli.main([*args, "--cases", "C001-C005"]) == 0
+    assert "One reviewer, who built the benchmark." in capsys.readouterr().out
+    assert (out / "one-reviewer-report.md").exists()
+    assert cli.main([*args, "--cases", "C001-C999"]) == 2
+    assert cli.main([*args, "--cases", "nonsense"]) == 2

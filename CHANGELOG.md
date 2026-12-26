@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `scripts/review_pack.py report-one`: counts for one reviewer over a fixed case list (`--cases C001-C040`). It reads only those cases, says "one reviewer, who built the benchmark", reports flagged cases per model and control cases separately, and gives no agreement score or rate over all runs. The two-reviewer `report` is unchanged.
+
 ## 1.0.0rc4 (preview)
 
 - Version `1.0.0rc4`, release label `1.0-rc4`. No task changed: both set digests (public and held-out) are the rc3 ones, only the manifests' `release` label moves.
