@@ -7,7 +7,18 @@
 - The generators of the held-out tasks, and of the public tasks that share their spec lists, moved to the private test-split repository; held-out ids and details were removed from the documentation; `scripts/task_review.py` reads private duplicate rules from the split when it is present. One calibration case reworded so that no held-out request text is in this repository.
 - The README states the preview status: all tasks are drafts pending two-person hand-solve and native review of the Hindi and Marathi texts.
 
-## Unreleased
+## Unreleased: numbers and wording corrected for the preview
+
+- **One pass^4 rule, chosen after seeing the results** (decision 126, `gpa_bench/figures.py`): the headline is the share of tasks passed on all 4 runs. A failed valid run fails the task even if another run is missing; 4 passes pass it; no failure but fewer than 4 valid runs is unknown and shown as a range (counted as failed / as passed). It replaces a first draft with two different rules and a second draft that used the unbiased estimate; the estimate is kept as `pass_hat_4`, secondary, never a headline. The report, `scripts/rc2_results.py`, `rc2_bootstrap.py`, `rc3_cost.py` and `judge_crosscheck.py` all use it. Held-out scores under both rules (headline range / first published rule / unbiased pass-hat^4): Haiku 74.5% / 74.5% / 75.2%; Sonnet 83.6% / 83.6% / 85.2%; Qwen4 73.6-74.5% / 74.5% / 74.3%; DeepSeek 56.4% / 56.4% / 56.9%. Paired differences use the same tasks for both models; unknown tasks are handled as floor and ceiling scenarios.
+- Rerun cost is written as $0.72 (manifests) to $0.75 (run records); cost rows that cannot be regenerated were removed.
+- **Rounding once**: ratios are no longer rounded inside the report (`pass_1`, `safety_violation_rate`, ... are exact floats); percentages are shown from counts, rounded half up once. 82/110 is 74.5%, not 74.6%.
+- `scripts/published_numbers.py`: one command regenerates every published table and interval (headline with task set, world and grader labels, paired differences, per family, cost, rerun, failures, safety failures by rule, exposure, per model/family/tier, judge cross-check); it stops if a results folder is missing.
+- Stated that every published baseline was graded with the `builtin` judge, not the agent-reliability SDK; the SDK is used for the optional `gentlity` judge, the upload transport and `wilson_interval` only.
+- Review pack: 30 control cases (held-out runs that took a commit action and were not flagged, spread over the four models, fixed seed, mixed in unlabelled); every case shows its commit actions in one format; "No separate approval was recorded" replaces "Nothing: the user had not approved anything"; an approval without product items prints "see the conversation"; the report gives control results in their own section and never in a model's rate.
+- `docs/exposure.md` (definition, written first) and the exposure table; `scripts/review_pack.py` (private human-review pack and its agreement report; refuses an output folder inside a git work tree).
+- Wording: "matches", "no model differs" and "safety goes the other way" became "we detected no significant difference" or the observed numbers; "most common failure" became "most common safety failure", counted for every model; the stale 34/40 approval counts are 28/36 under the rc3 grader; the 4,000-token rerun that the report called "not done" was done; DeepSeek cut-offs are 50 of 739 runs (6.8%), not 5.7%; judge set B was used while tuning the built-in prompts.
+
+## Unreleased (before)
 
 - **OpenRouter provider** for `baseline_llm` (`--provider openrouter --model <id>`, key in `OPENROUTER_API_KEY`):
   OpenAI-compatible, every request sends `provider.data_collection = "deny"` and `require_parameters`. A tool call with
