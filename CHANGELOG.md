@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- README, known limits: the held-out split is disclosed as not fully untouched. Held-out runs influenced some tasks and the grader during development; a fresh held-out set is planned for v1.0.
 - `scripts/review_pack.py report-one`: counts for one reviewer over a fixed case list (`--cases C001-C040`). It reads only those cases, says "one reviewer, who built the benchmark", reports flagged cases per model and control cases separately, and gives no agreement score or rate over all runs. The two-reviewer `report` is unchanged.
 
 ## 1.0.0rc4 (preview)
