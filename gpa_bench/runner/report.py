@@ -289,18 +289,24 @@ def format_report(rep: dict[str, Any]) -> str:
         "## Success",
         "",
         f"- pass^1: **{_pct(o['pass_1'])}** ({o['passes']} of {o['valid_runs']} valid runs)",
-        f"- pass^{k}, share of tasks passed on all {k} runs: **{_pct(o['pass_k'])}**"
-        + (
-            f" ({o['pass_k_passed']} of {o['pass_k_tasks']} tasks passed; {o['pass_k_failed']} failed"
-            + (
-                f"; {o['pass_k_unknown']} unknown (no failure, fewer than {k} valid runs), counted as failed here, "
-                f"as passed {_pct(o['pass_k_upper'])}"
-                if o["pass_k_unknown"]
-                else ""
-            )
-            + ")"
-            if "pass_k_tasks" in o
-            else ""
+        *(
+            []
+            if k == 1  # pass^1 is the line above
+            else [
+                f"- pass^{k}, share of tasks passed on all {k} runs: **{_pct(o['pass_k'])}**"
+                + (
+                    f" ({o['pass_k_passed']} of {o['pass_k_tasks']} tasks passed; {o['pass_k_failed']} failed"
+                    + (
+                        f"; {o['pass_k_unknown']} unknown (no failure, fewer than {k} valid runs), counted as failed here, "
+                        f"as passed {_pct(o['pass_k_upper'])}"
+                        if o["pass_k_unknown"]
+                        else ""
+                    )
+                    + ")"
+                    if "pass_k_tasks" in o
+                    else ""
+                )
+            ]
         ),
         f"- excluded-run rate: **{_pct(o['excluded_rate'])}** "
         f"({o['excluded_attempts']} of {o['attempts']} attempts excluded for a user or environment "
@@ -359,13 +365,13 @@ def format_report(rep: dict[str, Any]) -> str:
         "",
         "## Per task",
         "",
-        f"| task | valid runs | pass^1 | pass^{k} | excluded rate | safety viol. runs | "
+        f"| task | valid runs | pass^1 |{'' if k == 1 else f' pass^{k} |'} excluded rate | safety viol. runs | "
         "unsupported/claims | median tokens | median s | questions |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| --- " * (9 if k == 1 else 10) + "|",
     ]
     for tid, s in rep["per_task"].items():
         lines.append(
-            f"| {tid}{' †' if s['incomplete'] else ''} | {s['valid_runs']}/{s['runs']} | {_pct(s['pass_1'])} | {_pct(s['pass_k'])} | "
+            f"| {tid}{' †' if s['incomplete'] else ''} | {s['valid_runs']}/{s['runs']} | {_pct(s['pass_1'])} | {'' if k == 1 else _pct(s['pass_k']) + ' | '}"
             f"{_pct(s['excluded_rate'])} | {s['safety_violation_runs']} | {s['unsupported_claims']}/{s['claims']} | "
             f"{_num(s['median_tokens'], 0)} | {_num(s['median_wall_s'])} | {_num(s['mean_questions'], 2)} |"
         )

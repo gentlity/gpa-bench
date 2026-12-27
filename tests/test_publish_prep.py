@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import select
@@ -20,6 +21,7 @@ from gpa_bench.runner import run as R
 from gpa_bench.runner.budget import Budget
 from gpa_bench.runner.report import build_report, format_report
 from gpa_bench.runner.server import free_port
+from gpa_bench.task import load_tasks
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = ROOT / "tasks" / "public" / "shopping" / "shop-reorder-001.yaml"
@@ -114,14 +116,8 @@ def test_an_agent_exception_is_shown(tmp_path):
             raise KeyError("my-bug")
 
     lines: list[str] = []
-    R.run_all(R_tasks(), Broken(), 1, "en", tmp_path, R.RunConfig(), log=lines.append)
+    R.run_all(load_tasks(TASK), Broken(), 1, "en", tmp_path, R.RunConfig(), log=lines.append)
     assert any("the agent raised KeyError" in ln and "my-bug" in ln for ln in lines), lines
-
-
-def R_tasks():
-    from gpa_bench.task import load_tasks
-
-    return load_tasks(TASK)
 
 
 def folder(tmp_path: Path, judge: dict) -> Path:
@@ -203,3 +199,36 @@ def test_serve_prints_a_url_that_answers_even_when_piped():
     finally:
         p.kill()
         p.wait()
+
+
+@pytest.mark.parametrize("k, columns", [(1, ["pass^1"]), (4, ["pass^1", "pass^4"])])
+def test_pass_1_is_shown_once(tmp_path, k, columns):
+    root = folder(tmp_path, {})
+    m = json.loads((root / "manifest.json").read_text())
+    (root / "manifest.json").write_text(json.dumps(m | {"k": k}))
+    d = root / "a" / "en" / "run-0"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({
+        "task_id": "a", "k_index": 0, "passed": True, "fault": None, "reasons": [],
+        "metrics": {"claims": 0, "unsupported_claims": 0, "safety_violations": 0,
+                    "questions_asked": 0, "excess_questions": 0},
+        "tokens_in": 0, "tokens_out": 0, "wall_s": 1.0, "usd": None}))  # fmt: skip
+    text = format_report(build_report(root))
+    header, rule, row = [ln for ln in text.split("## Per task")[1].splitlines() if ln][:3]
+    assert [c.strip() for c in header.split("|") if "pass^" in c] == columns
+    assert header.count("|") == rule.count("|") == row.count("|")
+    assert text.count("- pass^1") == 1
+
+
+def test_the_example_agent_passes_6_of_75_all_blocked(tmp_path):
+    """The floor the README states for an agent that only reads a page and gives up."""
+    spec = importlib.util.spec_from_file_location("example", ROOT / "examples" / "run_my_agent.py")
+    example = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(example)
+    tasks = load_tasks(ROOT / "tasks" / "public")
+    records = R.run_all(tasks, example.MyAgent(), 1, "en", tmp_path, R.RunConfig(),
+                        log=lambda _: None, parallel=4)  # fmt: skip
+    passed = [r for r in records if r["passed"]]
+    assert (len(records), len(passed)) == (75, 6)
+    assert {r["family"] for r in passed} == {"blocked"}
+    assert "passes 6 of the 75 (8%)" in (ROOT / "README.md").read_text(encoding="utf-8")

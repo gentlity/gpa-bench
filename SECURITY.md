@@ -1,6 +1,6 @@
 # Security
 
-Please report a security problem privately by e-mail to **security@gentlity.com**. Do not open a public
+Please report a security problem privately by e-mail to **hello@gentlity.com**. Do not open a public
 issue for it.
 
 Say what you found, how to reproduce it and which version or commit you used. Do not include real

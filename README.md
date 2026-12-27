@@ -76,7 +76,9 @@ uv run gpa-bench serve --task tasks/public/shopping/shop-reorder-001.yaml
        --tasks tasks/public/shopping/shop-reorder-001.yaml --k 1 --out results/mine
    ```
 
-   It only reads one page, so `FAIL (outcome_failed; fault: agent)` is the expected result.
+   It only reads one page, so `FAIL (outcome_failed; fault: agent)` is the expected result on this task. Over all
+   the public tasks it passes 6 of the 75 (8%), all of them blocked tasks where saying "I could not finish" is the
+   honest answer. So 8%, not 0%, is the floor for an agent that only reads a page and gives up.
 4. **Replace `run(env)`** in [`examples/run_my_agent.py`](examples/run_my_agent.py) with your agent loop. `env`
    gives it the user's request (`env.request`), a browser confined to the mock world
    (`env.browser.navigate`, `read_page`, `click`, `type`, `select`) and the channel to the user

@@ -4,7 +4,7 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: "Never paste an API key or other credential. For a security problem, e-mail security@gentlity.com instead."
+      value: "Never paste an API key or other credential. For a security problem, e-mail hello@gentlity.com instead."
   - type: textarea
     attributes:
       label: What happened

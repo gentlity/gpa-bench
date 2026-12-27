@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- README, known limits: the held-out split is disclosed as not fully untouched. Held-out runs influenced some tasks and the grader during development; a fresh held-out set is planned for v1.0.
 - `run` checks that the browser starts before any task, and exits non-zero with the fix and no report if it does not. It also exits non-zero when a worker crashes or no run finishes (a worker thread's crash used to be lost). An agent's exception is printed with its run.
 - Every report states the grading (judge id and prompt, or "no judge: parser only"). A run not graded by the builtin `claude-haiku-5-5` judge with prompt j3 says it is not comparable with the published scores, and is not called a "v1.0 score". `examples/run_my_agent.py` has the `--judge` options; a new run with an Anthropic judge and no key stops before anything is run.
 - Upload is not available: reports no longer suggest it, and `--upload` needs `--portal URL` unless `--dry-run`.

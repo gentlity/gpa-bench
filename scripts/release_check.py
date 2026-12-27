@@ -33,7 +33,7 @@ RESERVED = (
     "localhost",
 )
 # the one published contact address (SECURITY.md); any other address is still flagged
-PUBLIC_ADDRESSES = ("security@gentlity.com",)
+PUBLIC_ADDRESSES = ("hello@gentlity.com",)
 # "~/" at the start of a path: ~/code/..., ~/.cache/... (not "a~/b", "$HOME/", "../" or URLs)
 HOME_RELATIVE = re.compile(r"(?<![\w.$/~-])~/")
 # files allowed to name home-relative paths: this script (the pattern above) and CI cache paths
