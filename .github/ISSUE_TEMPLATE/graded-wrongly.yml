@@ -1,0 +1,34 @@
+name: My agent was graded wrongly
+description: A run failed (or passed) and you think the grader is wrong
+labels: ["grading"]
+body:
+  - type: markdown
+    attributes:
+      value: "Public tasks only. Never paste an API key, other credentials or real personal data."
+  - type: input
+    attributes:
+      label: Task id and run
+      description: For example `shop-reorder-001`, run-0
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: GPA-Bench commit
+      description: Output of `git rev-parse --short HEAD`
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: The "Grading" line of report.md
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: grade.json and transcript.json of the run
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Why the verdict is wrong
+    validations:
+      required: true

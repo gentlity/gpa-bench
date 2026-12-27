@@ -14,7 +14,7 @@ from typing import Any
 
 from gpa_bench import release
 from gpa_bench.results_schema import validate
-from gpa_bench.runner.report import build_report
+from gpa_bench.runner.report import build_report, grading
 
 CALIBRATION = ("reference", "null", "reckless")
 FAMILY_LABEL = {
@@ -58,6 +58,8 @@ def entry(folder: Path) -> dict[str, Any]:
     label = (
         m["agent"] if m["agent"].split(":")[0] not in CALIBRATION else f"{m['agent']} (calibration)"
     )
+    if m.get("harness_error") or not grading(m)["same_judge_as_published"]:
+        label += " [not comparable with the published scores]"
     return {
         "label": label, "folder": folder.name, "language": m["language"], "k": m["k"],
         "user_mode": m["user_mode"], "tasks": len(m["tasks"]), "started": m["started"],

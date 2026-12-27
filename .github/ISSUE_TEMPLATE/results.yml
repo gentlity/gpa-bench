@@ -1,0 +1,27 @@
+name: Results to share
+description: Numbers you got with your own agent or model
+labels: ["results"]
+body:
+  - type: markdown
+    attributes:
+      value: "Only the 75 public tasks can be run outside Gentlity: compare with the public-set table, not the held-out headline. Results are listed as reported by you, not verified."
+  - type: input
+    attributes:
+      label: Agent and model
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: GPA-Bench commit
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: report.md
+      description: The whole file, including the task set and grading lines. Do not edit it.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Settings
+      description: The command, step and token limits, prices, anything that differs from the defaults

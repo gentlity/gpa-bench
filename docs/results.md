@@ -61,7 +61,9 @@ Which task set the run used. It is what makes a score a **v1.0 score**.
 | `problems` | why the status is not `v1.0`, one line per task |
 | `manifest_split`, `manifest_sha256`, `tasks_not_run` | the split of the manifest used, its digest, and how many tasks of the split were not run |
 
-Only `v1.0` is a v1.0 score. The report says so in its first lines, `gpa-bench report --require-release`
+Only `v1.0` is a v1.0 score, and only with the published judge is it comparable with the published scores
+([agents.md](agents.md#comparable-grading)): otherwise the report says *A full v1.0 task run* and *Not comparable*.
+The report says so in its first lines, `gpa-bench report --require-release`
 exits 1 for anything else, and the leaderboard puts anything else in a separate table. Results from
 before v1.0 have no `task_set` and are reported as "not a v1.0 score". Both manifest digests are pinned
 in `gpa_bench/release.py` (hashes only); the held-out manifest itself lives in the private repository.
@@ -108,6 +110,8 @@ by the maintainers.
    adapter, or from a container that exposes the agent, with the same command and the same checks, and add the
    row to the leaderboard beside your public one.
 
-The channel for sending a submission (and for the held-out run) has not been set up yet: the `--upload`
-flag of `report` is a stub that validates the document against the schema, says how large it would be
-and sends nothing. Until a channel is announced, results are exchanged by hand with the maintainers.
+**Upload is not available at the moment** (`report --upload` needs a portal URL of your own; see
+[judges.md](judges.md)). To share numbers, open a
+[*Results to share* issue](https://github.com/gentlity/gpa-bench/issues/new/choose) with your `report.md`.
+Outside Gentlity only the public split can be run, so compare with the public-set table. There is no channel
+yet for asking the maintainers to run the held-out split.

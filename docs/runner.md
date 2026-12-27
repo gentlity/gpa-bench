@@ -140,8 +140,15 @@ not included, so real spend can be higher than the total shown.
 
 ## Upload
 
-`--upload` is a stub: it validates the report against the schema, prints a notice and sends nothing.
-There is no network code. See [results.md](results.md) for how to submit results.
+Upload is not available at the moment. `--upload --dry-run` prints what would be sent and sends nothing;
+`--upload` without it needs `--portal URL` ([judges.md](judges.md)). See [results.md](results.md) for how to
+share results.
+
+## Exit codes of `run`
+
+`0` the runner did its job and at least one run finished; `1` the browser did not start (nothing is run, no
+report), a worker or the harness crashed (no report is written by `run`; the folder's manifest records the
+crash) or no run finished; `2` a bad argument, task file or missing judge key; `3` the model provider failed.
 
 ## CI
 

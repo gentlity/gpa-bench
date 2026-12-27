@@ -34,6 +34,7 @@ path = [
   "README.md",
   "CONTRIBUTING.md",
   "CHANGELOG.md",
+  "SECURITY.md",
   "LICENSE-DATA",
 ]
 precedence = "aggregate"

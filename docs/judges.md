@@ -91,9 +91,12 @@ Haiku (cost cap).
 
 ## Upload (opt-in)
 
+**Upload is not available at the moment:** the Gentlity UAT portal is stopped. `--upload` without `--dry-run`
+stops with that message unless you give the evidence URL of a portal with `--portal URL`; reports do not ask
+you to upload.
+
 `gpa-bench report DIR --upload --dry-run` prints exactly what would be sent and sends nothing (no credential
-is read, no connection opened); `--upload` sends it to the Gentlity portal, UAT by default
-(`--portal prod|URL`). Per graded run it sends one evaluation per check that ran, with the verdict, a closed
+is read, no connection opened); `--upload --portal URL` sends it to that portal. Per graded run it sends one evaluation per check that ran, with the verdict, a closed
 reason code (`evidence_failed`, ...) and the evaluator identity (grader, or judge kind/model/rubric/template);
 a run excluded for a judge, user or environment fault is sent as an evaluator failure, never a FAIL. It never
 sends prompts, task text, transcripts, pages, claims or answers, and refuses any held-out results folder.

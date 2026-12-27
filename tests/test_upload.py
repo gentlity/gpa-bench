@@ -131,20 +131,16 @@ def test_held_out_or_unknown_results_are_refused_and_nothing_is_built(tmp_path, 
 
 def test_a_real_upload_needs_a_deployment_and_a_credential(tmp_path, monkeypatch, capsys):
     monkeypatch.delenv("GENTLITY_DEPLOYMENT_ID", raising=False)
-    assert U.upload(folder(tmp_path)) == 1
+    url = "https://portal.example.test/api/v1/evidence/runs"  # a portal of one's own
+    assert U.upload(folder(tmp_path), url) == 1
     assert "GENTLITY_DEPLOYMENT_ID" in capsys.readouterr().err
     monkeypatch.setenv("GENTLITY_DEPLOYMENT_ID", "11111111-1111-4111-8111-111111111111")
     monkeypatch.delenv("GENTLITY_MACHINE_TOKEN", raising=False)
     monkeypatch.setattr(U.sys, "platform", "linux")
-    assert U.upload(folder(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path)) == 1
+    assert (
+        U.upload(folder(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path), url) == 1
+    )
     assert "no machine credential" in capsys.readouterr().err
-
-
-def test_the_report_ends_with_the_upload_command(tmp_path):
-    from gpa_bench.runner.report import build_report, format_report
-
-    text = format_report(build_report(folder(tmp_path)))
-    assert text.rstrip().endswith("(UAT portal by default).") and "--upload --dry-run" in text
 
 
 def test_identity_comes_from_flags_then_the_local_config_then_the_environment(

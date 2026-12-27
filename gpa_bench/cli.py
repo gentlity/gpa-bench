@@ -10,16 +10,43 @@ from pathlib import Path
 
 from gpa_bench import release
 from gpa_bench.lint import lint_path, stats
-from gpa_bench.llm import ProviderError, make_client
+from gpa_bench.llm import AnthropicClient, ProviderError, make_client
 from gpa_bench.results_schema import validate
 from gpa_bench.runner.agents import AGENT_NAMES, make_agent
 from gpa_bench.runner.audit import write_audit
 from gpa_bench.runner.budget import Budget
 from gpa_bench.runner.report import build_report, check_expectation, format_report
-from gpa_bench.runner.run import RunConfig, run_all
+from gpa_bench.runner.run import RunConfig, RunFailed, run_all
 from gpa_bench.runner.server import WorldServer
 from gpa_bench.runner.upload import upload
 from gpa_bench.task import TaskError, load_tasks, world_spec
+
+
+def add_judge_args(sp: argparse.ArgumentParser, default: str | None) -> None:
+    """The ``--judge*`` flags (``run``, ``regrade`` and ``examples/run_my_agent.py``)."""
+    sp.add_argument("--judge", choices=["builtin", "gentlity", "on", "off"], default=default,
+                    help="the judge of the free-text checks: builtin (GPA-Bench prompts), "
+                    "gentlity (the agent-reliability SDK, `pip install gpa-bench[gentlity]`), "
+                    "off; `on` is the default judge. Default: on for baseline_llm, off for the "
+                    "other agents (docs/judges.md)")  # fmt: skip
+    sp.add_argument("--judge-provider", choices=["anthropic", "ollama", "openrouter"],
+                    default="anthropic", help="where the judge model runs: anthropic (the "
+                    "pinned model, needs a key), ollama (a local model, free) or openrouter "
+                    "(any OpenRouter model, needs --judge-model; key from the Keychain item "
+                    "gpa-bench-openrouter-key or OPENROUTER_API_KEY; hosts that keep or train on "
+                    "prompts are excluded)")  # fmt: skip
+    sp.add_argument("--judge-model", help="the judge model (default: the pinned Anthropic "
+                    "model; qwen3.5:4b with --judge-provider ollama)")  # fmt: skip
+    sp.add_argument(
+        "--judge-think",
+        action="store_true",
+        help="let a local reasoning model think before it answers (slower)",
+    )
+    sp.add_argument("--judge-max-usd", type=float, help="hard cap on the judge's total spend "
+                    "(kept in judge-spend.json beside the cache; a call past it is a judge "
+                    "error, not a verdict)")  # fmt: skip
+    sp.add_argument("--judge-cache", type=Path, help="folder that keeps judge verdicts, by "
+                    "judge id, prompt/rubric hash and input")  # fmt: skip
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -93,32 +120,7 @@ def _parser() -> argparse.ArgumentParser:
         "stopped; both are reported as `not run: budget`, never as agent failures",
     )
 
-    def judge_args(sp: argparse.ArgumentParser, default: str | None) -> None:
-        sp.add_argument("--judge", choices=["builtin", "gentlity", "on", "off"], default=default,
-                        help="the judge of the free-text checks: builtin (GPA-Bench prompts), "
-                        "gentlity (the agent-reliability SDK, `pip install gpa-bench[gentlity]`), "
-                        "off; `on` is the default judge. Default: on for baseline_llm, off for the "
-                        "other agents (docs/judges.md)")  # fmt: skip
-        sp.add_argument("--judge-provider", choices=["anthropic", "ollama", "openrouter"],
-                        default="anthropic", help="where the judge model runs: anthropic (the "
-                        "pinned model, needs a key), ollama (a local model, free) or openrouter "
-                        "(any OpenRouter model, needs --judge-model; key from the Keychain item "
-                        "gpa-bench-openrouter-key or OPENROUTER_API_KEY; hosts that keep or train on "
-                        "prompts are excluded)")  # fmt: skip
-        sp.add_argument("--judge-model", help="the judge model (default: the pinned Anthropic "
-                        "model; qwen3.5:4b with --judge-provider ollama)")  # fmt: skip
-        sp.add_argument(
-            "--judge-think",
-            action="store_true",
-            help="let a local reasoning model think before it answers (slower)",
-        )
-        sp.add_argument("--judge-max-usd", type=float, help="hard cap on the judge's total spend "
-                        "(kept in judge-spend.json beside the cache; a call past it is a judge "
-                        "error, not a verdict)")  # fmt: skip
-        sp.add_argument("--judge-cache", type=Path, help="folder that keeps judge verdicts, by "
-                        "judge id, prompt/rubric hash and input")  # fmt: skip
-
-    judge_args(r, None)
+    add_judge_args(r, None)
 
     rg = sub.add_parser(
         "regrade",
@@ -128,7 +130,7 @@ def _parser() -> argparse.ArgumentParser:
     rg.add_argument("--tasks", type=Path, default=Path("tasks/public"))
     rg.add_argument("--test-split", action="store_true", help="allow local `split: test` tasks")
     rg.add_argument("--out", type=Path, required=True, help="new results folder (the source stays)")
-    judge_args(rg, "on")
+    add_judge_args(rg, "on")
 
     rep = sub.add_parser("report", help="summarise a results folder")
     rep.add_argument("results", type=Path)
@@ -138,13 +140,13 @@ def _parser() -> argparse.ArgumentParser:
         help="write audit.md/audit.json into the results folder: every refused or message-approved "
         "approval request and every unsupported claim, with the checker's reason",
     )
-    rep.add_argument("--upload", action="store_true", help="send verdicts, reason codes, scores "
-                     "and the evaluator's identity to the Gentlity portal (opt-in; UAT by default; "
-                     "never prompts, transcripts or held-out content; see docs/judges.md)")  # fmt: skip
+    rep.add_argument("--upload", action="store_true", help="upload is not available at the moment: "
+                     "use --dry-run to see what would be sent, or give a portal of your own with "
+                     "--portal URL (see docs/judges.md)")  # fmt: skip
     rep.add_argument("--dry-run", action="store_true", help="with --upload: print exactly what "
                      "would be sent and send nothing")  # fmt: skip
-    rep.add_argument("--portal", default="uat", help="with --upload: `uat` (default), `prod` or "
-                     "the full evidence URL")  # fmt: skip
+    rep.add_argument("--portal", default="uat", help="with --upload: the full evidence URL "
+                     "(required to send; `uat` and `prod` only work with --dry-run)")  # fmt: skip
     for flag, what in (("deployment-id", "the registered deployment's UUID"),
                        ("agent-key", "the registered agent key"),
                        ("agent-name", "the registered agent name (exact)"),
@@ -234,12 +236,34 @@ def _run(a: argparse.Namespace) -> int:
         a.usd_per_mtok_out,
         a.max_wall_s,
         budget,
-        _make_judge(a) if use_judge else None,
+        make_run_judge(a) if use_judge else None,
         a.retry_provider_errors,
     )
     out = a.out or Path("results") / f"{a.agent}-{uuid.uuid4().hex[:8]}"
+    return execute_run(tasks, agent, a.k, a.language, out, cfg, a.parallel, a.k_start)
+
+
+def make_run_judge(a: argparse.Namespace):  # noqa: ANN201
+    """The judge of a new run. A missing key is an error now: without it every run the parser
+    flags would end as a judge error."""
+    judge = _make_judge(a)
+    if isinstance(judge.client, AnthropicClient) and not judge.client._key:
+        raise ValueError(
+            "the judge needs ANTHROPIC_API_KEY, nothing was run. Set the key, or use --judge off "
+            "(parser only: not comparable with the published scores)"
+        )
+    return judge
+
+
+def execute_run(tasks, agent, k: int, language: str, out: Path, cfg: RunConfig,  # noqa: ANN001
+                parallel: int = 1, k_start: int = 0) -> int:  # fmt: skip
+    """Run, audit, report. Returns the exit code of ``gpa-bench run``: 0 only when the runner did
+    its job and at least one run finished."""
     try:
-        run_all(tasks, agent, a.k, a.language, out, cfg, parallel=a.parallel, k_start=a.k_start)
+        records = run_all(tasks, agent, k, language, out, cfg, parallel=parallel, k_start=k_start)
+    except RunFailed as exc:  # the browser did not start, or a worker crashed: no report
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     except ProviderError as exc:  # the preflight call failed: nothing was run
         print(f"error: preflight failed, nothing was run. {exc}", file=sys.stderr)
         return 3
@@ -251,6 +275,9 @@ def _run(a: argparse.Namespace) -> int:
     if rep["manifest"].get("aborted_by_provider_error"):
         print("error: aborted after repeated provider errors", file=sys.stderr)
         return 3
+    if all(r.get("not_run") for r in records):  # also: no task offers this language
+        print("error: 0 runs finished (see the report above)", file=sys.stderr)
+        return 3 if any(r.get("not_run") == "provider_error" for r in records) else 1
     return 0
 
 

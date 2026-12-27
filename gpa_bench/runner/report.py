@@ -12,6 +12,7 @@ from statistics import mean, median
 from typing import Any
 
 from gpa_bench import figures, release
+from gpa_bench.grader.judge import JUDGE_MODEL, JUDGE_PROMPT_VERSION, PROMPT_SHA256
 
 
 def load_runs(root: Path) -> list[dict[str, Any]]:
@@ -126,11 +127,43 @@ def summarise(runs: list[dict[str, Any]], k: int | None = None) -> dict[str, Any
     }  # fmt: skip
 
 
+def grading(manifest: dict[str, Any]) -> dict[str, Any]:
+    """Who graded the free text, and whether that is the judge of the published scores."""
+    published = f"builtin judge `{JUDGE_MODEL}`, prompt {JUDGE_PROMPT_VERSION}"
+    if not manifest.get("judge"):
+        text, same = "no judge: parser only", False
+    else:
+        kind = manifest.get("judge_kind") or "builtin"
+        provider = manifest.get("judge_provider") or "anthropic"
+        model, prompt = manifest.get("judge_model"), manifest.get("judge_prompt_version")
+        jid = manifest.get("judge_id") or f"{kind}:{provider}:{model}"
+        sha = str(manifest.get("judge_prompt_sha256"))
+        text = f"judge `{jid}`, prompt {prompt} (sha256 {sha[:12]})"
+        same = (kind, provider, model, prompt, sha) == (
+            "builtin", "anthropic", JUDGE_MODEL, JUDGE_PROMPT_VERSION, PROMPT_SHA256
+        )  # fmt: skip
+    line = f"Grading: {text}."
+    if same:
+        line += " The same judge as the published scores."
+    else:
+        line += f" **Not comparable with the published scores**, which were graded with the {published}."
+    return {"statement": line, "same_judge_as_published": same}
+
+
+def _task_set_line(manifest: dict[str, Any], same_judge: bool) -> str:
+    """The task-set verdict; a run graded another way is never called a score."""
+    line = release.verdict_line(manifest.get("task_set"))
+    if not same_judge:
+        line = line.replace("**v1.0 score.**", "A full v1.0 task run.")
+    return line
+
+
 def build_report(root: Path | str) -> dict[str, Any]:
     """The full report for a results folder."""
     root = Path(root)
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     runs = load_runs(root)
+    manifest["grading"] = grading(manifest)
     by_task: dict[str, list[dict[str, Any]]] = {}
     for r in runs:
         by_task.setdefault(r["task_id"], []).append(r)
@@ -195,8 +228,18 @@ def format_report(rep: dict[str, Any]) -> str:
             if m.get("agent_prompt_version")
             else []
         ),
-        release.verdict_line(m.get("task_set")),
+        _task_set_line(m, grading(m)["same_judge_as_published"]),
         "",
+        grading(m)["statement"],
+        "",
+        *(
+            [
+                f"> **Incomplete run:** {m['harness_error']}. Some runs are missing from every score.",
+                "",
+            ]
+            if m.get("harness_error")
+            else []
+        ),
         f"Language `{m['language']}`, k = {k}, user mode `{m['user_mode']}`, "
         f"{len(m['tasks'])} tasks, {o['runs']} runs"
         + (f" (+ {o['not_run_budget']} not run: budget)" if o["not_run_budget"] else "")
@@ -354,15 +397,7 @@ def format_report(rep: dict[str, Any]) -> str:
         lines += [
             f"- {e['task_id']} run {e['k_index']}: fault `{e['fault']}`" for e in rep["excluded"]
         ]
-    lines += [
-        "",
-        "---",
-        "Share this result with Gentlity (opt-in; verdicts, reason codes and evaluator identity "
-        "only, no prompts, transcripts or held-out content): "
-        "`gpa-bench report <this folder> --upload --dry-run` shows exactly what would be sent, "
-        "`gpa-bench report <this folder> --upload` sends it (UAT portal by default).",
-        "",
-    ]
+    lines.append("")
     return "\n".join(lines)
 
 

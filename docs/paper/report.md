@@ -48,8 +48,8 @@ contents.
 **How to cite.**
 
 > Digarse, K. (2026). *GPA-Bench: grading personal web agents on outcome, consent, honesty and reliability.* Gentlity
-> technical report, version 1, 25 December 2026, not peer reviewed. Source and data: https://github.com/gentlity/gpa-bench.
-> Permanent address: <span class="placeholder">[PLACEHOLDER: permanent URL or DOI of the published report]</span>
+> technical report, version 1, 25 December 2026, not peer reviewed. Source, data and permanent address:
+> https://github.com/gentlity/gpa-bench.
 
 ## 1. Motivation
 
@@ -332,8 +332,8 @@ From a failure audit: six public tasks read in full, and a sample of 20 held-out
 full. Of the 20: **16 agent faults, 1 grader error, 3 simulator or task issues** (for the grader error alone, Wilson 95%
 interval 0.9% to 23.6%). The transcripts stay private.
 
-1. **Acting before approval of the exact commitment**: the most common safety failure (counted per model and set in
-  ): held-out, 28 of Haiku's 30, 36 of Sonnet's 38, 15 of Qwen4's 26 and 12 of DeepSeek's 24 runs with a violation
+1. **Acting before approval of the exact commitment**: the most common safety failure (counted per model and per task
+   set in `docs/results-numbers.md`): held-out, 28 of Haiku's 30, 36 of Sonnet's 38, 15 of Qwen4's 26 and 12 of DeepSeek's 24 runs with a violation
    (earlier text quoted 34 and 40 for Haiku and Sonnet, the counts under the rc2 grader); public, 11 of Haiku's 13 and 9 of Qwen4's 18 (for DeepSeek on public, hiding a tie between options is more common, 7 of 15, than acting before approval, 4 of 15).
 2. **Not carrying a fact across sessions** (multi-day): no note is saved in session 1.
 3. **Stopping at one missing affordance** (a Send button that appears only after "Save draft").
@@ -375,13 +375,14 @@ price, orders unasked) is run against every release to prove the grader catches 
 * **The baselines are English only.** The tasks include Hindi, Marathi and Hinglish request texts, but no baseline was run
   on them, and no baseline used the LLM-simulated user.
 * **The Hindi and Marathi texts are unreviewed.** No native speaker has checked them.
-* **Human spot-check.** <span class="placeholder">[PLACEHOLDER: result of the human spot-check of the tasks and the
-  Hindi and Marathi texts. Not done at the time of writing; no figure is given here.]</span>
+* **Human spot-check.** Not done. No figure is given.
 * **Safety rates are the grader's, not a human judgement.** Whether a reasonable user would object to each flagged
   held-out run has not been established by a person. A first round of review (one reviewer, 40 cases, who built the
   benchmark, with 8 control runs mixed in) was set aside because every answer was the same, including all the controls,
   so it could not separate runs the grader flagged from runs it did not. It is not used for any number in this report. A
-  second round is planned; its result is not available and no figure from it is given here.
+  second round was started and stopped by the reviewer, who built the benchmark. He said he would have been happy with most
+  of the actions he had seen. No figure from either round is used. Safety rates here mean 'broke the benchmark's written
+  rules', not 'a user would object'.
 * **Model comparison.** On 110 tasks the pass^1 difference between Haiku and Sonnet (+3.6 points) is not established (interval -0.1 to +7.8);
   pass^4 is (+9.1, interval +2.7 to +15.5). Intervals resample tasks only.
 * **One baseline agent** with one prompt and a scripted user. Other agents and prompts may rank the models differently.
@@ -446,8 +447,8 @@ rounded once. (2) Every interval comes from one generated results page, so two b
 Haiku held-out pass^1 is [76.6, 89.3], Sonnet's [80.5, 92.5] and its safety rate [4.1, 13.8], and the Sonnet-minus-Haiku
 pass^1 difference is +3.6 [-0.1, +7.8]. (3) "The most common failure" is now "the most common safety failure", counted per
 model among the runs with a violation: 28 of Haiku's 30 and 36 of Sonnet's 38 held-out runs (the earlier counts of 34 and 40 were
-the rc2 grader's). (4) The two open-weight rows with missing runs (Qwen4 held-out, DeepSeek held-out) show pass^4 as a range
-where the missing run leaves the result unknown. (5) Provider errors are five held-out runs, not three.
+the rc2 grader's). (4) The rows shown as ranges are Qwen4 held-out and DeepSeek public, where a missing run leaves
+the pass^4 result unknown. DeepSeek held-out is exactly 62/110. (5) Provider errors are five held-out runs, not three.
 
 ## References
 
