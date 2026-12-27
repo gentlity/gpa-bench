@@ -35,6 +35,9 @@ def test_leaves_relative_and_other_paths_alone():
 
 def test_only_the_published_security_address_is_allowed():
     at = "@"  # built here so this file does not hold an address
-    files = {"SECURITY.md": f"write to security{at}gentlity.com", "a.md": f"someone{at}gentlity.com"}
+    files = {
+        "SECURITY.md": f"write to security{at}gentlity.com",
+        "a.md": f"someone{at}gentlity.com",
+    }
     problems = release_check.check_personal(files)
     assert problems == ["e-mail domain gentlity.com in a.md"]
