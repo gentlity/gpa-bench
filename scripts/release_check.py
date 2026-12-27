@@ -32,6 +32,8 @@ RESERVED = (
     "invalid",
     "localhost",
 )
+# the one published contact address (SECURITY.md); any other address is still flagged
+PUBLIC_ADDRESSES = ("hello@gentlity.com",)
 # "~/" at the start of a path: ~/code/..., ~/.cache/... (not "a~/b", "$HOME/", "../" or URLs)
 HOME_RELATIVE = re.compile(r"(?<![\w.$/~-])~/")
 # files allowed to name home-relative paths: this script (the pattern above) and CI cache paths
@@ -118,6 +120,8 @@ def check_personal(files: dict[str, str]) -> list[str]:
             problems.append(f"home-relative path (~/) in {f}")
     mails = Counter()
     for f, t in files.items():
+        for address in PUBLIC_ADDRESSES:
+            t = t.replace(address, "")
         for m in re.findall(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[a-z]{2,})", t):
             if not m.lower().endswith(RESERVED) and not m.lower().endswith(".example"):
                 mails[(m.lower(), f)] += 1

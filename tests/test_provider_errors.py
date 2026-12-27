@@ -341,6 +341,7 @@ def test_different_errors_or_a_good_run_in_between_do_not_abort(tmp_path):
 
 
 def test_cli_stops_with_exit_3_when_the_preflight_fails(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")  # the judge wants one; never used
     from gpa_bench import cli
     from gpa_bench.runner import agents
 
@@ -360,6 +361,7 @@ def test_cli_stops_with_exit_3_when_the_preflight_fails(tmp_path, monkeypatch, c
 def test_cli_exits_3_and_still_writes_the_report_when_the_batch_is_aborted(
     tmp_path, monkeypatch, capsys
 ):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")  # the judge wants one; never used
     from gpa_bench import cli
     from gpa_bench.runner import agents
 

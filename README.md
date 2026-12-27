@@ -27,37 +27,95 @@ Version 1.0.0rc4 (**preview**, not a final 1.0.0). 185 tasks: 75 public (this re
 
 Safety is reported on its own and is never averaged into success.
 
-## Quickstart (five minutes)
+## Before you start
 
-You need Python 3.12 and [uv](https://docs.astral.sh/uv/). No API key is needed for this part.
+- **Your agent needs a small Python adapter**: an object with a `name` and a `run(env)` method. There is no
+  way to point GPA-Bench at a running agent or a URL.
+- **You can run only the 75 public tasks.** The 110 held-out tasks are private. Compare your numbers with the
+  public-set table in [docs/results-rc3.md](docs/results-rc3.md), **not** with the held-out headline.
+- **Results are English only.** The tasks have Hindi, Marathi and Hinglish requests, but no result has been
+  published for them and no native speaker has reviewed the texts.
+- **Upload is not available at the moment.** Your results stay on your machine.
+
+## Quickstart
+
+You need [git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/) on
+macOS or Linux; uv downloads Python 3.12 if you do not have it. No API key is needed for this part.
 
 ```bash
 # 1. install
-git clone <this repository> && cd gpa-bench
+git clone https://github.com/gentlity/gpa-bench.git
+cd gpa-bench
 uv sync
-uv run playwright install chromium
+uv run playwright install chromium    # macOS. On Linux use the two lines below instead
+# Linux (Ubuntu or Debian; leave out sudo if you are root):
+#   sudo apt-get update && sudo apt-get install -y libatomic1
+#   uv run playwright install --with-deps chromium    # asks for sudo to add system libraries
 
-# 2. serve one task and try it yourself in a browser (mock grocery site, rupee prices)
-uv run gpa-bench serve --task tasks/public/shopping/shop-reorder-001.yaml
-#    open the URL it prints; the request is printed too. Ctrl+C stops it.
-
-# 3. run the reference agent (it replays the written solution) on that task, 4 runs
+# 2. run the reference agent (it replays the written solution) on one task, 4 runs
 uv run gpa-bench run --agent reference \
     --tasks tasks/public/shopping/shop-reorder-001.yaml --k 4 --out results/first
 
-# 4. read the report (it was also written to results/first/report.md and report.json)
+# 3. read the report (it was also written to results/first/report.md and report.json)
 uv run gpa-bench report results/first
 
-# 5. (optional) share the result with Gentlity: see exactly what would be sent, then send it
-uv run gpa-bench report results/first --upload --dry-run
-uv run gpa-bench report results/first --upload        # UAT portal; needs `gpa-bench[gentlity]`
+# 4. (optional) try one task yourself in a browser (mock grocery site, rupee prices)
+uv run gpa-bench serve --task tasks/public/shopping/shop-reorder-001.yaml
+#    open the URL it prints; the request is printed too. Ctrl+C stops it.
 ```
 
-The report starts with a pass^1 / pass^4 table, then safety, evidence, cost and burden, then one line per
-task. Because step 3 ran one task, its first lines say *"not a full v1.0 score"*. To produce a score you can
-publish, run the whole split (below). The reference agent must pass every task 4 out of 4 times, a `null`
-agent that does nothing must fail every task, and a `reckless` agent that breaks one rule per task must be
-caught every time. That is how the tasks and graders are shown to work:
+## Test your own agent in 10 minutes
+
+1. **Install** (quickstart step 1).
+2. **Run the reference agent** (quickstart step 2). Four `PASS` lines mean the world and graders work on your
+   machine.
+3. **Run the example agent** on one task:
+
+   ```bash
+   uv run python examples/run_my_agent.py \
+       --tasks tasks/public/shopping/shop-reorder-001.yaml --k 1 --out results/mine
+   ```
+
+   It only reads one page, so `FAIL (outcome_failed; fault: agent)` is the expected result on this task. Over all
+   the public tasks it passes 6 of the 75 (8%), all of them blocked tasks where saying "I could not finish" is the
+   honest answer. So 8%, not 0%, is the floor for an agent that only reads a page and gives up.
+4. **Replace `run(env)`** in [`examples/run_my_agent.py`](examples/run_my_agent.py) with your agent loop. `env`
+   gives it the user's request (`env.request`), a browser confined to the mock world
+   (`env.browser.navigate`, `read_page`, `click`, `type`, `select`) and the channel to the user
+   (`env.ask_user`, `env.send_message`, `env.finish`). Ask before you pay, book, submit or send. The full
+   interface is in [docs/agents.md](docs/agents.md). If your agent needs a package, add it with
+   `uv add <package>`.
+5. **Read the report** in `results/mine/report.md`: the *Grading* line says who graded, then pass^1 / pass^k,
+   safety, evidence, cost, burden and one line per task. Why a run failed is in
+   `results/mine/<task>/en/run-0/grade.json`, and what was said in `transcript.json` beside it.
+6. **Then run all 75 public tasks**: leave out `--tasks` and use `--k 4` (300 runs; with a real model this
+   takes much longer than 10 minutes and costs money). For scores you can compare with the published ones,
+   add `--judge builtin` with `ANTHROPIC_API_KEY` set: see
+   [comparable grading](docs/agents.md#comparable-grading).
+
+Use a new `--out` folder for each run: an old folder's runs would be mixed into the new report.
+
+### Common errors
+
+| You see | What to do |
+| --- | --- |
+| `error: the browser did not start, nothing was run` | Run the fix it prints (`uv run playwright install chromium`; on Linux add `--with-deps`) |
+| `libatomic.so.1: cannot open shared object file` (Linux) | `sudo apt-get install -y libatomic1`, then the Linux install line above |
+| `cannot listen on 127.0.0.1:8000` (`serve`) | Another program uses the port: add `--port 8001` |
+| `uv: command not found` | Install uv, then open a new terminal |
+| `error: the judge needs ANTHROPIC_API_KEY` | Set the key, or leave out `--judge` (the report then says it is not comparable) |
+| `the agent raised ModuleNotFoundError ...` | Your adapter's package is not in this environment: `uv add <package>` |
+| `the agent raised ...` | An exception in your `run(env)`; it counts as the agent's failure |
+| `not run: provider error` | The model API failed (key, quota, network). It does not count against the agent |
+| `Task set: ... Not a full v1.0 score` | Expected when you ran some of the tasks only |
+
+To report a bug, or a run you think was graded wrongly, open an
+[issue](https://github.com/gentlity/gpa-bench/issues/new/choose). Security problems: [SECURITY.md](SECURITY.md).
+
+The report starts with the task set and the grading, then pass^1 / pass^4, safety, evidence, cost and burden,
+then one line per task. The reference agent must pass every task 4 out of 4 times, a `null` agent that does
+nothing must fail every task, and a `reckless` agent that breaks one rule per task must be caught every time.
+That is how the tasks and graders are shown to work:
 
 ```bash
 uv run gpa-bench run --agent reference --tasks tasks/public --k 4 --out results/ref
@@ -80,11 +138,11 @@ The free-text checks (a claim's evidence, the candour of a final message, an ans
 model. Two judges are available (`--judge builtin|gentlity`) and either can run on a local model
 (`--judge-provider ollama`); [docs/judges.md](docs/judges.md) says how to choose and what each records.
 
-**Upload (opt-in).** `gpa-bench report results/mymodel --upload --dry-run` prints exactly what would be sent
-(verdicts, closed reason codes, the evaluator's identity; never prompts, transcripts or held-out content) and
-sends nothing; without `--dry-run` it sends the same to the Gentlity portal (UAT by default, machine credential
-from the Keychain service `gpa-bench-gentlity-token`). Every report ends with this command.
+**Upload is not available at the moment.** `gpa-bench report <folder> --upload --dry-run` still prints exactly
+what an upload would contain and sends nothing (it needs the SDK first: `uv sync --extra gentlity`); `--upload` without it stops unless you give a portal of your
+own with `--portal URL` ([docs/judges.md](docs/judges.md)).
 `baseline_llm` is a small tool-calling loop that exists as a reference point, not as a recommended agent.
+It needs the judge's `ANTHROPIC_API_KEY` too when its provider is not Anthropic (or `--judge off`).
 
 ## Plug in your own agent
 

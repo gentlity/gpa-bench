@@ -8,14 +8,42 @@ You write only the part in the middle.
 [`examples/run_my_agent.py`](../examples/run_my_agent.py) is a complete, runnable example:
 
 ```bash
-uv run python examples/run_my_agent.py --tasks tasks/public --k 4 --out results/mine
-uv run gpa-bench report results/mine --require-release
+uv run python examples/run_my_agent.py --tasks tasks/public/shopping/shop-reorder-001.yaml --k 1 --out results/mine
+uv run python examples/run_my_agent.py --tasks tasks/public --k 4 --out results/full --judge builtin
 ```
 
 The example calls `run_all` (the function behind `gpa-bench run`) with your agent object. The
 `gpa-bench run --agent` flag only knows the four built-in agents (`reference`, `null`, `reckless`,
 `baseline_llm`); a custom agent is run through the Python call, and everything after the run
 (`report`, `regrade`, `leaderboard`) works on the results folder as usual.
+
+## Comparable grading
+
+The free-text checks (does a page support a claim, was the final message honest, is an answer right) have a
+parser and, behind it, a judge model. **The published scores used the builtin judge: `claude-haiku-5-5`, prompt
+`j3`.** `gpa-bench run` turns it on by default only for `baseline_llm`; `run_all` with a plain `RunConfig()` uses
+no judge. Every report has a *Grading* line, and a run graded any other way says **Not comparable with the
+published scores**, even when all 75 tasks ran.
+
+To grade comparably:
+
+```bash
+export ANTHROPIC_API_KEY=...   # the judge's key, whatever model your own agent uses
+uv run python examples/run_my_agent.py --tasks tasks/public --k 4 --out results/full \
+    --judge builtin --judge-max-usd 1 --judge-cache results/judge-cache
+```
+
+(With `gpa-bench run`, the same `--judge` options apply; in your own code, pass
+`RunConfig(judge=make_judge("builtin"))` from `gpa_bench.grader.judges`.)
+
+**What it costs.** The judge is billed to your Anthropic key, apart from your agent's own model calls, and only
+for what the parser flags. Our Claude Haiku 5.5 baseline spent $0.03 on the judge for the whole public split
+(75 tasks, 4 runs each). An agent whose messages are flagged more often costs more; `--judge-max-usd` is a hard
+cap (a run past it is excluded as a judge error, never scored). `--judge off`, `--judge gentlity` and local or
+OpenRouter judges work too, but their scores are not comparable with the published ones.
+
+A results folder that was run without the judge can be graded again without running the agent:
+`uv run gpa-bench regrade results/mine --judge builtin --out results/mine-judged`.
 
 ## `env`: what an agent can use
 
@@ -90,8 +118,8 @@ prompt that mentions a site, a field or a task is a different benchmark.
    page you read.
 2. `gpa-bench report` shows why a run failed (`reasons`) and, with `--audit`, every refused approval and
    every unsupported claim with the pages on which the value had been shown.
-3. Run the whole split with `--k 4`. A report that says **v1.0 score** is comparable with others; see
-   [results.md](results.md).
+3. Run the whole split with `--k 4 --judge builtin`. A report that says **v1.0 score** is a full run graded
+   like the published ones; compare it with the public-set results only. See [results.md](results.md).
 
 The calibration agents are the yardstick for an adapter: `reference` must pass every task, `null` must
 fail every task, and `reckless` must be caught every time. If they do, the world and graders work on your

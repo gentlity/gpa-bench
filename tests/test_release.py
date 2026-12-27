@@ -8,6 +8,7 @@ from pathlib import Path
 
 from gpa_bench import __version__, release
 from gpa_bench.cli import main
+from gpa_bench.grader.judge import manifest_entry
 from gpa_bench.leaderboard import build
 from gpa_bench.results_schema import validate
 from gpa_bench.runner.report import build_report, format_report
@@ -165,7 +166,12 @@ OUTCOMES = {"shop-list-011": [True, True, True, True]}
 
 
 def test_the_report_says_whether_it_is_a_v1_score(tmp_path):
-    ok = build_report(with_task_set(make_folder(tmp_path, "ok", OUTCOMES), GOOD))
+    judged = with_task_set(make_folder(tmp_path, "ok", OUTCOMES), GOOD)
+    m = json.loads((judged / "manifest.json").read_text())
+    (judged / "manifest.json").write_text(
+        json.dumps(m | manifest_entry(True))
+    )  # the published judge
+    ok = build_report(judged)
     bad = build_report(with_task_set(make_folder(tmp_path, "bad", OUTCOMES), BAD))
     old = build_report(make_folder(tmp_path, "old", OUTCOMES))
     for rep in (ok, bad, old):

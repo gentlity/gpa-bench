@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import queue
 import shutil
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -40,6 +41,39 @@ class RunConfig:
         None  # grader v2: the LLM judge for the free-text checks (None: parser only)
     )
     provider_retries: int = 0  # a run that ends in a provider error is run again this many times
+
+
+BROWSER_FIX = "uv run playwright install chromium"
+
+
+class RunFailed(Exception):
+    """The runner itself failed (not the agent): the command exits non-zero with this one line."""
+
+
+class BrowserUnavailable(RunFailed):
+    """Chromium did not start, so nothing was run."""
+
+
+def check_browser() -> None:
+    """Start the browser once, before any task, model call or file."""
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True)
+            try:
+                browser.new_page().close()
+            finally:
+                browser.close()
+    except Exception as exc:
+        text = str(exc)
+        fix = BROWSER_FIX
+        if sys.platform.startswith("linux") and "Executable doesn't exist" not in text:
+            fix = "uv run playwright install --with-deps chromium"  # missing system libraries
+            if "reading from the driver" in text:  # Playwright itself cannot start (Ubuntu, Debian)
+                fix = f"sudo apt-get install -y libatomic1, then {fix}"
+        why = next((ln.strip() for ln in text.splitlines() if ln.strip()), type(exc).__name__)
+        raise BrowserUnavailable(
+            f"the browser did not start, nothing was run. Fix: {fix}  ({why[:160]})"
+        ) from exc
 
 
 CACHE_READ_X, CACHE_WRITE_X = 0.10, 1.25  # Anthropic prompt caching: x the input price
@@ -318,7 +352,12 @@ def run_all(
     k_start: int = 0,
 ) -> list[dict[str, Any]]:
     """Run ``agent`` on every task that offers ``language``, ``k`` times each, ``parallel`` runs at
-    a time (each run has its own world server, port and browser page)."""
+    a time (each run has its own world server, port and browser page).
+
+    Raises :class:`BrowserUnavailable` before anything is run if the browser does not start, and
+    :class:`RunFailed` if a worker or the harness crashed (the finished runs stay on disk and the
+    manifest records the crash, so a report of the folder says it is incomplete)."""
+    check_browser()
     out_root.mkdir(parents=True, exist_ok=True)
     chosen = [t for t in tasks if language in t.languages]
     for t in tasks:
@@ -413,26 +452,37 @@ def run_all(
             else f"FAIL ({', '.join(rec['reasons'])}; fault: {rec['fault']})"
         )
         log(f"{task.id} run {i}: {verdict}{retry}")
+        if rec.get(
+            "agent_error"
+        ):  # the agent's own exception: show it, or an adapter bug is hidden
+            log(f"{task.id} run {i}: the agent raised {rec['agent_error']}")
 
     def worker() -> None:  # one Playwright and one browser per thread (the sync API is not shared)
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True)
-            try:
-                while True:
-                    try:
-                        task, i = jobs.get_nowait()
-                    except queue.Empty:
-                        return
-                    try:
-                        one(browser, task, i)
-                    except Exception as exc:  # a harness crash must not lose the other runs
-                        log(
-                            f"{task.id} run {i}: harness error {type(exc).__name__}: {str(exc)[:200]}"
-                        )
-                        with lock:
-                            errors.append(exc)
-            finally:
-                browser.close()
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(headless=True)
+                try:
+                    while True:
+                        try:
+                            task, i = jobs.get_nowait()
+                        except queue.Empty:
+                            return
+                        try:
+                            one(browser, task, i)
+                        except Exception as exc:  # a harness crash must not lose the other runs
+                            log(
+                                f"{task.id} run {i}: harness error {type(exc).__name__}: {str(exc)[:200]}"
+                            )
+                            with lock:
+                                errors.append(exc)
+                finally:
+                    browser.close()
+        except (
+            BaseException
+        ) as exc:  # the worker itself died: a thread's exception is otherwise lost
+            log(f"worker crashed: {type(exc).__name__}: {str(exc)[:200]}")
+            with lock:
+                errors.append(exc)
 
     errors: list[Exception] = []
     threads = [threading.Thread(target=worker) for _ in range(max(1, parallel))]
@@ -441,7 +491,13 @@ def run_all(
     for t in threads:
         t.join()
     if errors:
-        raise errors[0]
+        first = errors[0]
+        what = f"{type(first).__name__}: {(str(first).splitlines() or [''])[0][:200]}"
+        manifest["harness_error"] = what
+        (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        raise RunFailed(
+            f"the run is incomplete, a worker or the harness crashed: {what}"
+        ) from first
     records.sort(key=lambda r: (r["task_id"], r["k_index"]))
     aborted_sig = state["aborted"]
     if aborted_sig:

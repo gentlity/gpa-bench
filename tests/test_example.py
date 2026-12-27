@@ -23,3 +23,5 @@ def test_the_example_agent_runs_and_is_graded(tmp_path):
     assert rep["manifest"]["agent"] == "my-agent"
     assert rep["overall"]["runs"] == 1 and rep["overall"]["passes"] == 0
     assert rep["manifest"]["task_set"]["status"] == "v1.0-subset"
+    md = (out / "report.md").read_text(encoding="utf-8")
+    assert "no judge: parser only" in md and "Not comparable with the published scores" in md

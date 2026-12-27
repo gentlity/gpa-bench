@@ -250,7 +250,6 @@ code{font:0.88em ui-monospace,Menlo,Consolas,monospace;background:#f6f8fa;paddin
 a{color:#0b5cad}svg{max-width:100%;height:auto;display:block;margin:1.2em auto}
 blockquote{margin:1em 0;padding:.1em 1em;border-left:4px solid #d8dee4;color:#3d444d;background:#f6f8fa}
 figcaption{font:14px/1.45 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#3d444d;text-align:left;margin:.2em 0 1.6em}
-.placeholder{background:#fff8c5;border:1px solid #d4a72c;padding:.1em .4em}
 @media print{figure{page-break-inside:avoid}body{font-size:11pt;max-width:none;margin:0}table{display:table;font-size:8.5pt}svg{page-break-inside:avoid}
 h2{page-break-after:avoid}table,blockquote{page-break-inside:avoid}}
 @page{size:A4;margin:18mm 16mm}
@@ -261,9 +260,6 @@ def build_html() -> Path:
     import markdown
 
     md = (PAPER / "report.md").read_text()
-    md = re.sub(
-        r"\[\[PLACEHOLDER: (.*?)\]\]", r'<span class="placeholder">[PLACEHOLDER: \1]</span>', md
-    )
     body = markdown.markdown(md, extensions=["tables", "sane_lists", "attr_list"])
 
     def inline(m: re.Match[str]) -> str:

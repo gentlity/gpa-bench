@@ -26,6 +26,7 @@ gpa-bench = "gpa_bench.cli:main"
 
 [dependency-groups]
 dev = [
+    "pypdf>=5",
     "pytest>=8",
     "pytest-xdist>=3.9.0",
     "ruff>=0.6",

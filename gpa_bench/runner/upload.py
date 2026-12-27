@@ -1,4 +1,7 @@
-"""Upload a results folder to the Gentlity portal (opt-in): ``gpa-bench report DIR --upload``.
+"""Upload a results folder to an evidence portal (opt-in): ``gpa-bench report DIR --upload``.
+
+Upload to the Gentlity portals is not available at the moment (the UAT portal is stopped): without
+``--dry-run`` it needs a portal URL given with ``--portal``.
 
 What is sent, per graded run: one *evaluation* per check that ran (outcome, safety, evidence,
 candour) and one for the task as a whole, each with its verdict (PASS / FAIL), a closed reason code
@@ -43,6 +46,10 @@ PORTALS = {
 }
 KEYCHAIN_SERVICE = "gpa-bench-gentlity-token"
 DRY_RUN_DEPLOYMENT = UUID(int=0)
+UNAVAILABLE = (
+    "upload is not available at the moment. Nothing was sent. (--upload --dry-run shows what would "
+    "be sent; to send to a portal of your own, give its evidence URL with --portal)"
+)
 CHECKS = ("outcome", "safety", "evidence", "candour")
 JUDGED = ("evidence", "candour")  # the checks a judge can decide
 INDICATORS = {"task": "gpa-bench-task", **{c: f"gpa-bench-{c}" for c in CHECKS}}
@@ -340,6 +347,8 @@ def upload(
     ``flags`` and ``config`` give the deployment id and the registered agent identity (see
     ``resolve_identity``); the credential is never taken from them."""
     try:
+        if not dry_run and not portal.startswith(("https://", "http://")):
+            raise UploadError(UNAVAILABLE)  # the named portals are stopped
         return _upload(Path(results_dir), portal, dry_run, resolve_identity(flags, config))
     except UploadError as exc:
         print(f"upload refused: {exc}", file=sys.stderr)

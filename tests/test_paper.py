@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 import yaml
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = (ROOT / "docs" / "paper" / "report.md").read_text()
@@ -61,7 +63,8 @@ def test_required_statements_present():
         "Conflict of interest",
         "Use of AI",
         "How to cite",
-        "PLACEHOLDER: result of the human spot-check",
+        "**Human spot-check.** Not done. No figure is given.",
+        "No figure from either round is used",
         "tuned with the test cases in view",
         "drafts",
         "English only",
@@ -70,7 +73,7 @@ def test_required_statements_present():
         "hint, not a finding",
         "Sonnet did not benefit on the mail task: it scored 0/4",
     ):
-        assert must in REPORT, must
+        assert must in " ".join(REPORT.split()), must
 
 
 def test_figure_captions_are_in_the_html_and_say_no_significant_difference():
@@ -78,3 +81,23 @@ def test_figure_captions_are_in_the_html_and_say_no_significant_difference():
     assert page.count("<figcaption>") == 3
     assert "no significant difference from Haiku" in page and "indistinguishable" not in page
     assert "matches Haiku" not in page and "matches Haiku" not in REPORT
+
+
+def test_no_published_file_has_a_placeholder():
+    """Every tracked file outside tests/, and the text of the PDF (compressed, so read with pypdf)."""
+    mark = "PLACE" + "HOLDER"
+    names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.splitlines()  # fmt: skip
+    bad = []
+    for name in names:
+        f = ROOT / name
+        if name.startswith("tests/") or not f.is_file():
+            continue
+        if f.suffix == ".pdf":
+            text = "".join(page.extract_text() for page in PdfReader(f).pages)
+            assert "pass^4" in text, f"{name}: no text could be read"
+        else:
+            text = f.read_text(encoding="utf-8", errors="ignore")
+        if mark in text:
+            bad.append(name)
+    assert not bad, bad
