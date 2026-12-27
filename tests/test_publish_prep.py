@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +42,30 @@ def test_a_missing_browser_stops_before_any_task(tmp_path, script):
     assert len(errors) == 1 and "uv run playwright install" in errors[0], p.stderr[-800:]
     assert "Traceback" not in p.stderr
     assert not out.exists() and "PASS" not in p.stdout
+
+
+@pytest.mark.parametrize(
+    "platform, error, fix",
+    [
+        ("darwin", "Executable doesn't exist at x", "Fix: uv run playwright install chromium "),
+        ("linux", "Executable doesn't exist at x", "Fix: uv run playwright install chromium "),
+        (
+            "linux",
+            "Host system is missing dependencies",
+            "Fix: uv run playwright install --with-deps",
+        ),
+        ("linux", "Connection closed while reading from the driver", "install -y libatomic1, then"),
+    ],
+)
+def test_the_browser_message_names_the_fix(monkeypatch, platform, error, fix):
+    def broken():
+        raise RuntimeError(error)
+
+    monkeypatch.setattr(R, "sync_playwright", broken)
+    monkeypatch.setattr(R.sys, "platform", platform)
+    with pytest.raises(R.BrowserUnavailable) as exc:
+        R.check_browser()
+    assert fix in str(exc.value) and "\n" not in str(exc.value)
 
 
 def test_a_crash_inside_a_run_exits_non_zero_and_writes_no_report(tmp_path, monkeypatch, capsys):
@@ -153,3 +178,12 @@ def test_the_report_does_not_suggest_an_upload(tmp_path):
 def test_upload_without_a_portal_url_is_not_available(tmp_path, capsys, portal):
     assert main(["report", str(folder(tmp_path, {})), "--upload", *portal]) == 1
     assert "upload is not available at the moment" in capsys.readouterr().err
+
+
+def test_serve_says_when_the_port_is_taken(capsys):
+    with socket.socket() as taken:
+        taken.bind(("127.0.0.1", 0))
+        taken.listen()
+        port = str(taken.getsockname()[1])
+        assert main(["serve", "--task", str(TASK), "--port", port]) == 2
+    assert "--port" in capsys.readouterr().err

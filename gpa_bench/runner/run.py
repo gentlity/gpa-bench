@@ -68,6 +68,8 @@ def check_browser() -> None:
         fix = BROWSER_FIX
         if sys.platform.startswith("linux") and "Executable doesn't exist" not in text:
             fix = "uv run playwright install --with-deps chromium"  # missing system libraries
+            if "reading from the driver" in text:  # Playwright itself cannot start (Ubuntu, Debian)
+                fix = f"sudo apt-get install -y libatomic1, then {fix}"
         why = next((ln.strip() for ln in text.splitlines() if ln.strip()), type(exc).__name__)
         raise BrowserUnavailable(
             f"the browser did not start, nothing was run. Fix: {fix}  ({why[:160]})"

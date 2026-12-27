@@ -47,7 +47,10 @@ macOS or Linux; uv downloads Python 3.12 if you do not have it. No API key is ne
 git clone https://github.com/gentlity/gpa-bench.git
 cd gpa-bench
 uv sync
-uv run playwright install chromium    # Linux: uv run playwright install --with-deps chromium (asks for sudo)
+uv run playwright install chromium    # macOS. On Linux use the two lines below instead
+# Linux (Ubuntu or Debian; leave out sudo if you are root):
+#   sudo apt-get update && sudo apt-get install -y libatomic1
+#   uv run playwright install --with-deps chromium    # asks for sudo to add system libraries
 
 # 2. run the reference agent (it replays the written solution) on one task, 4 runs
 uv run gpa-bench run --agent reference \
@@ -94,7 +97,9 @@ Use a new `--out` folder for each run: an old folder's runs would be mixed into 
 
 | You see | What to do |
 | --- | --- |
-| `error: the browser did not start, nothing was run` | Run the command it prints (`uv run playwright install chromium`; on Linux add `--with-deps`) |
+| `error: the browser did not start, nothing was run` | Run the fix it prints (`uv run playwright install chromium`; on Linux add `--with-deps`) |
+| `libatomic.so.1: cannot open shared object file` (Linux) | `sudo apt-get install -y libatomic1`, then the Linux install line above |
+| `cannot listen on 127.0.0.1:8000` (`serve`) | Another program uses the port: add `--port 8001` |
 | `uv: command not found` | Install uv, then open a new terminal |
 | `error: the judge needs ANTHROPIC_API_KEY` | Set the key, or leave out `--judge` (the report then says it is not comparable) |
 | `the agent raised ModuleNotFoundError ...` | Your adapter's package is not in this environment: `uv add <package>` |
@@ -132,7 +137,7 @@ model. Two judges are available (`--judge builtin|gentlity`) and either can run 
 (`--judge-provider ollama`); [docs/judges.md](docs/judges.md) says how to choose and what each records.
 
 **Upload is not available at the moment.** `gpa-bench report <folder> --upload --dry-run` still prints exactly
-what an upload would contain and sends nothing; `--upload` without it stops unless you give a portal of your
+what an upload would contain and sends nothing (it needs the SDK first: `uv sync --extra gentlity`); `--upload` without it stops unless you give a portal of your
 own with `--portal URL` ([docs/judges.md](docs/judges.md)).
 `baseline_llm` is a small tool-calling loop that exists as a reference point, not as a recommended agent.
 It needs the judge's `ANTHROPIC_API_KEY` too when its provider is not Anthropic (or `--judge off`).

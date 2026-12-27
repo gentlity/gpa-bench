@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import socket
 import sys
 import time
 import uuid
@@ -179,6 +180,14 @@ def _parser() -> argparse.ArgumentParser:
 
 def _serve(a: argparse.Namespace) -> int:
     task = load_tasks(a.task, a.test_split)[0]
+    with socket.socket() as probe:  # else the server thread dies and the command waits, then fails
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # as the server itself binds
+        try:
+            probe.bind((a.host, a.port))
+        except OSError as exc:
+            raise ValueError(
+                f"cannot listen on {a.host}:{a.port} ({exc.strerror}). Choose another: --port 8001"
+            ) from None
     with WorldServer(a.out, a.host, a.port) as server:
         server.harness.reset(world_spec(task))
         print(f"Task {task.id} is being served at {server.base_url}{task.start_url}")
