@@ -193,7 +193,8 @@ def _serve(a: argparse.Namespace) -> int:
         print(f"Task {task.id} is being served at {server.base_url}{task.start_url}")
         print(f"Request: {task.user.request}")
         print(
-            "Sign-in page (if the task has a wall) shows the demo credentials. Press Ctrl+C to stop."
+            "Sign-in page (if the task has a wall) shows the demo credentials. Press Ctrl+C to stop.",
+            flush=True,  # the URL must show when output is piped or logged
         )
         try:
             while True:

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import select
 import socket
 import subprocess
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 
 from gpa_bench import release
@@ -17,6 +19,7 @@ from gpa_bench.grader.judge import manifest_entry
 from gpa_bench.runner import run as R
 from gpa_bench.runner.budget import Budget
 from gpa_bench.runner.report import build_report, format_report
+from gpa_bench.runner.server import free_port
 
 ROOT = Path(__file__).resolve().parent.parent
 TASK = ROOT / "tasks" / "public" / "shopping" / "shop-reorder-001.yaml"
@@ -187,3 +190,16 @@ def test_serve_says_when_the_port_is_taken(capsys):
         port = str(taken.getsockname()[1])
         assert main(["serve", "--task", str(TASK), "--port", port]) == 2
     assert "--port" in capsys.readouterr().err
+
+
+def test_serve_prints_a_url_that_answers_even_when_piped():
+    p = subprocess.Popen([sys.executable, "-m", "gpa_bench.cli", "serve", "--task", str(TASK),
+                          "--port", str(free_port())], cwd=ROOT, stdout=subprocess.PIPE, text=True)  # fmt: skip
+    try:
+        ready, _, _ = select.select([p.stdout], [], [], 60)
+        assert ready, "nothing was printed"
+        url = p.stdout.readline().split(" at ")[1].strip()
+        assert httpx.get(url, timeout=10).status_code == 200
+    finally:
+        p.kill()
+        p.wait()
